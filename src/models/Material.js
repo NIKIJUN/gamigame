@@ -36,7 +36,7 @@ const materialSchema = new mongoose.Schema(
 
     material_type: {
       type: String,
-      enum: ["basic", "practice", "enrichment", "remedial"],
+      enum: ["basic", "remedial"],
       default: "basic",
     },
 

@@ -85,7 +85,7 @@ const seedEnglishData = async () => {
         <p>Bima: No, I go to school by bicycle.</p>
       `,
       category: "speaking",
-      material_type: "enrichment",
+      material_type: "basic",
       level: "intermediate",
       estimated_time: 15,
       points_reward: 120,
@@ -102,7 +102,7 @@ const seedEnglishData = async () => {
         <p>In the evening, I do my homework and study English. I usually go to bed at nine o'clock.</p>
       `,
       category: "reading",
-      material_type: "practice",
+      material_type: "basic",
       level: "beginner",
       estimated_time: 15,
       points_reward: 100,
