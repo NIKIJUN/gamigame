@@ -3,128 +3,182 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daftar — Gamigame</title>
+  <title>Daftar — GamiGame</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/register.css" />
 </head>
 <body>
 
-  <div class="auth-bg">
-    <div class="blob b1"></div>
-    <div class="blob b2"></div>
-    <div class="blob b3"></div>
+  <div class="daftar">
 
-    <div class="auth-card">
-
-      <a href="/" class="brand">
-        <span class="brand-icon">🎮</span>
-        <span class="brand-name">Gamigame</span>
+    <!-- Panel kiri (desktop saja) -->
+    <aside class="daftar-panel latar-utama">
+      <a href="/" class="merek">
+        <span class="logo-tanda terang">G</span>
+        <span class="judul-bagian">GamiGame</span>
       </a>
 
-      <h1 class="auth-title">Buat Akun Baru</h1>
-      <p class="auth-sub">Pilih peranmu dan mulai perjalanan belajar!</p>
-
-      <div class="role-tabs">
-        <button class="role-tab" data-role="student" type="button">
-          🎓 Siswa
-        </button>
-        <button class="role-tab" data-role="teacher" type="button">
-          👩‍🏫 Guru
-        </button>
-        <span class="tab-indicator"></span>
+      <div class="daftar-panel-isi">
+        <h2 class="judul-halaman">Belajar bahasa Inggris,<br>selangkah demi selangkah.</h2>
+        <p class="teks-redup-terang">Kerjakan kuis, lihat aspek yang perlu diperkuat, dan ikuti rekomendasi belajar yang disusun untukmu.</p>
       </div>
 
-      <div class="alert-box hidden" id="alertBox" role="alert"></div>
+      <p class="teks-kecil teks-redup-terang">SMK Negeri 1 Mazino</p>
+    </aside>
 
-      <form id="registerForm" novalidate>
-        <input type="hidden" id="role" value="student" />
+    <!-- Kolom formulir -->
+    <main class="daftar-utama">
+      <div class="daftar-formulir">
 
-        <div class="field">
-          <label for="full_name">Nama Lengkap</label>
-          <input
-            type="text"
-            id="full_name"
-            name="full_name"
-            placeholder="Contoh: Budi Santoso"
-            autocomplete="name"
-            required
-          />
-        </div>
+        <a href="/" class="merek merek-kecil">
+          <span class="logo-tanda">G</span>
+          <span class="judul-bagian">GamiGame</span>
+        </a>
 
-        <div class="field">
-          <label for="username">Username</label>
-          <input
-            type="text"
-            id="username"
-            name="username"
-            placeholder="Contoh: budi_01"
-            autocomplete="username"
-            required
-          />
-          <span class="field-hint">Huruf, angka, dan underscore saja</span>
-        </div>
+        <header class="daftar-kepala">
+          <h1 class="judul-halaman">Buat akun</h1>
+          <p class="teks-sekunder">Pilih peranmu dulu. Tampilan aplikasi akan menyesuaikan peran yang kamu pilih.</p>
+        </header>
 
-        <div class="field">
-          <label for="email">Email</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="nama@email.com"
-            autocomplete="email"
-            required
-          />
-        </div>
-
-        <div class="field">
-          <label for="password">Password</label>
-          <div class="input-wrap">
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Minimal 8 karakter"
-              autocomplete="new-password"
-              required
-            />
-            <button type="button" class="eye-btn" id="togglePassword" aria-label="Tampilkan password">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <div class="daftar-peran">
+          <span class="teks-kecil label-peran" id="labelPeran">Daftar sebagai</span>
+          <div class="role-tabs" role="group" aria-labelledby="labelPeran">
+            <button class="role-tab kartu-pilihan" data-role="student" type="button">
+              <span class="kartu-pilihan-kepala">
+                <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                <span class="kartu-pilihan-judul">Siswa</span>
+                <svg class="ikon ikon-centang" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path class="centang" d="M8 12.5l2.5 2.5L16 9.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="teks-kecil">Belajar dan latihan</span>
             </button>
-          </div>
-          <span class="field-hint">Minimal 8 karakter, huruf kapital, dan angka</span>
-        </div>
-
-        <div class="field">
-          <label for="confirmPassword">Konfirmasi Password</label>
-          <div class="input-wrap">
-            <input
-              type="password"
-              id="confirmPassword"
-              name="confirmPassword"
-              placeholder="Ulangi password"
-              autocomplete="new-password"
-              required
-            />
-            <button type="button" class="eye-btn" id="toggleConfirmPassword" aria-label="Tampilkan konfirmasi password">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <button class="role-tab kartu-pilihan" data-role="teacher" type="button">
+              <span class="kartu-pilihan-kepala">
+                <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+                <span class="kartu-pilihan-judul">Guru</span>
+                <svg class="ikon ikon-centang" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path class="centang" d="M8 12.5l2.5 2.5L16 9.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="teks-kecil">Kelola materi dan kuis</span>
             </button>
+            <button class="role-tab kartu-pilihan" data-role="principal" type="button">
+              <span class="kartu-pilihan-kepala">
+                <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+                <span class="kartu-pilihan-judul">Kepala Sekolah</span>
+                <svg class="ikon ikon-centang" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path class="centang" d="M8 12.5l2.5 2.5L16 9.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="teks-kecil">Pantau laporan sekolah</span>
+            </button>
+            <!-- Dipakai register.js; tidak tampil di desain kartu -->
+            <span class="tab-indicator" hidden></span>
           </div>
         </div>
 
-        <button type="submit" class="submit-btn" id="registerBtn">
-          <span id="btnText">Daftar Sekarang</span>
-          <span id="btnLoader" class="loader hidden"></span>
-        </button>
-      </form>
+        <div class="alert-box hidden" id="alertBox" role="alert"></div>
 
-      <p class="switch-auth">
-        Sudah punya akun?
-        <a href="/login" id="loginLink">Masuk di sini</a>
-      </p>
+        <form id="registerForm" class="daftar-isian" novalidate>
+          <input type="hidden" id="role" value="student" />
 
-    </div>
+          <div class="kolom-isian">
+            <label for="full_name">Nama lengkap</label>
+            <input
+              type="text"
+              id="full_name"
+              name="full_name"
+              placeholder="Contoh: Nadia Gohae"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="kolom-isian" id="classField">
+            <label for="class">Kelas</label>
+            <div class="isian-pilihan">
+              <select id="class" name="class" required>
+                <option value="">Pilih kelas</option>
+                <option value="XI TKJ 1">XI TKJ 1</option>
+                <option value="XI TKJ 2">XI TKJ 2</option>
+                <option value="XI TKJ 3">XI TKJ 3</option>
+              </select>
+              <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </div>
+
+          <div class="kolom-isian">
+            <label for="username">Nama pengguna</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Contoh: nadiagh"
+              autocomplete="username"
+              required
+            />
+            <span class="teks-kecil">Huruf, angka, dan garis bawah saja.</span>
+          </div>
+
+          <div class="kolom-isian">
+            <label for="email">Surel</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="nama@email.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="kolom-isian">
+            <label for="password">Kata sandi</label>
+            <div class="isian-sandi">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Buat kata sandi"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" class="tombol-teks tombol-mata" id="togglePassword" aria-label="Tampilkan kata sandi">
+                <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="kolom-isian">
+            <label for="confirmPassword">Konfirmasi kata sandi</label>
+            <div class="isian-sandi">
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                placeholder="Ulangi kata sandi"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" class="tombol-teks tombol-mata" id="toggleConfirmPassword" aria-label="Tampilkan konfirmasi kata sandi">
+                <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="teks-kecil keterangan-sandi">Minimal 8 karakter, dengan huruf kapital dan angka.</p>
+
+          <button type="submit" class="tombol-utama tombol-penuh" id="registerBtn">
+            <span id="btnText">Daftar</span>
+            <span id="btnLoader" class="loader pemuat hidden"></span>
+          </button>
+        </form>
+
+        <p class="daftar-kaki">
+          <span class="teks-kecil">Sudah punya akun?</span>
+          <a href="/login" class="tombol-teks" id="loginLink">Masuk</a>
+        </p>
+
+      </div>
+    </main>
   </div>
 
   <script src="/js/register.js"></script>

@@ -3,12 +3,18 @@ const bcrypt = require("bcrypt");
 const User = require("../models/User");
 const { successResponse, errorResponse } = require("../utils/response");
 const { generateToken } = require("../utils/jwt");
-const { sendVerificationEmail } = require("../utils/email");
+const { sendVerificationEmail, sendPasswordResetEmail } = require("../utils/email");
 
 // ── Register ────────────────────────────────────────────────────────────────
 const register = async (req, res) => {
   try {
     const { role, full_name, username, email, password } = req.body;
+    const studentClass =
+      role === "student" && typeof req.body.class === "string" ? req.body.class.trim() : undefined;
+
+    if (role === "student" && !studentClass) {
+      return errorResponse(res, 422, "Kelas wajib diisi untuk siswa", []);
+    }
 
     if (await User.findOne({ email })) {
       return errorResponse(res, 409, "Email sudah terdaftar", []);
@@ -27,6 +33,7 @@ const register = async (req, res) => {
       full_name,
       username,
       email,
+      class: studentClass,
       password: hashedPassword,
       is_verified: false,
       verification_token: verificationToken,
@@ -114,6 +121,7 @@ const resendVerification = async (req, res) => {
 // ── Login ─────────────────────────────────────────────────────────────────────
 const login = async (req, res) => {
   try {
+    // Peran tidak dikirim dari formulir; selalu diambil dari akun yang ditemukan.
     const { email, password } = req.body;
 
     const user = await User.findOne({ email }).select("+password");
@@ -153,4 +161,72 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register, verifyEmail, resendVerification, login };
+// ── Forgot Password ───────────────────────────────────────────────────────────
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return errorResponse(res, 422, "Email wajib diisi", []);
+    }
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      // Return success to prevent email enumeration
+      return successResponse(res, 200, "Jika email terdaftar, link reset akan dikirim.", {});
+    }
+
+    if (!user.is_verified) {
+      return errorResponse(res, 403, "Akun ini belum diverifikasi. Silakan cek emailmu dan klik link verifikasi terlebih dahulu.", [], "EMAIL_NOT_VERIFIED");
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    user.reset_password_token = resetToken;
+    user.reset_password_token_expires = new Date(Date.now() + 60 * 60 * 1000); // 1 jam
+    await user.save();
+
+    try {
+      await sendPasswordResetEmail(email, user.full_name, resetToken);
+    } catch (emailErr) {
+      console.error("Gagal kirim email reset password:", emailErr.message);
+      return errorResponse(res, 500, "Gagal mengirim email. Coba lagi nanti.", []);
+    }
+
+    return successResponse(res, 200, "Link reset password telah dikirim ke email kamu.", {});
+  } catch (error) {
+    return errorResponse(res, 500, "Terjadi kesalahan server", [error.message]);
+  }
+};
+
+// ── Reset Password ────────────────────────────────────────────────────────────
+const resetPassword = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body;
+
+    if (!password || password.length < 8) {
+      return errorResponse(res, 422, "Password baru minimal 8 karakter", []);
+    }
+
+    const user = await User.findOne({
+      reset_password_token: token,
+      reset_password_token_expires: { $gt: new Date() },
+    }).select("+reset_password_token +reset_password_token_expires");
+
+    if (!user) {
+      return errorResponse(res, 400, "Token tidak valid atau sudah kadaluarsa. Minta link reset baru.", []);
+    }
+
+    user.password = await bcrypt.hash(password, 12);
+    user.reset_password_token = undefined;
+    user.reset_password_token_expires = undefined;
+    await user.save();
+
+    return successResponse(res, 200, "Password berhasil direset. Silakan login dengan password baru.", {});
+  } catch (error) {
+    return errorResponse(res, 500, "Terjadi kesalahan server", [error.message]);
+  }
+};
+
+module.exports = { register, verifyEmail, resendVerification, login, forgotPassword, resetPassword };

@@ -23,9 +23,29 @@ const materialSchema = new mongoose.Schema(
       trim: true,
     },
 
-    content: {
-      type: String,
+    sections: {
+      type: [
+        {
+          title: {
+            type: String,
+            required: true,
+            trim: true,
+          },
+          content: {
+            type: String,
+            required: true,
+          },
+          content_id: {
+            type: String,
+            default: "",
+          },
+        },
+      ],
       required: true,
+      validate: {
+        validator: (sections) => Array.isArray(sections) && sections.length > 0,
+        message: "Materi harus memiliki minimal 1 section",
+      },
     },
 
     category: {
@@ -36,7 +56,7 @@ const materialSchema = new mongoose.Schema(
 
     material_type: {
       type: String,
-      enum: ["basic", "practice", "enrichment", "remedial"],
+      enum: ["basic", "remedial"],
       default: "basic",
     },
 

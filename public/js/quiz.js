@@ -1,6 +1,3 @@
-const toggleSidebar = document.getElementById("toggleSidebar");
-const sidebar = document.querySelector(".sidebar");
-
 const questionCounter = document.getElementById("questionCounter");
 const questionText = document.getElementById("questionText");
 const answerList = document.getElementById("answerList");
@@ -15,13 +12,46 @@ const timerText = document.getElementById("timerText");
 const retryButton = document.getElementById("retryButton");
 
 const finalScore = document.getElementById("finalScore");
+const finalScorePercent = document.getElementById("finalScorePercent");
 const earnedPoints = document.getElementById("earnedPoints");
 const resultTitle = document.getElementById("resultTitle");
 const resultMessage = document.getElementById("resultMessage");
+const resultIcon = document.getElementById("resultIcon");
+const resultIconGlyph = document.getElementById("resultIconGlyph");
+const resultCategory = document.getElementById("resultCategory");
+const resultCategoryIcon = document.getElementById("resultCategoryIcon");
+const resultCategoryLabel = document.getElementById("resultCategoryLabel");
 
-toggleSidebar.addEventListener("click", () => {
-  sidebar.classList.toggle("show");
+// ─── Sidebar Toggle ───────────────────────────────────────────────────────────
+const toggleBtn = document.getElementById("toggleSidebar");
+const wrapper   = document.querySelector(".quiz-wrapper");
+
+const overlay = document.createElement("div");
+overlay.className = "sidebar-overlay";
+document.body.appendChild(overlay);
+
+const isMobile = () => window.innerWidth <= 900;
+
+const openSidebar = () => {
+  wrapper.classList.add("sidebar-open");
+  toggleBtn.querySelector("i").className = "bi bi-x-lg";
+  if (isMobile()) overlay.classList.add("visible");
+};
+
+const closeSidebar = () => {
+  wrapper.classList.remove("sidebar-open");
+  toggleBtn.querySelector("i").className = "bi bi-list";
+  overlay.classList.remove("visible");
+};
+
+isMobile() ? closeSidebar() : openSidebar();
+
+toggleBtn.addEventListener("click", () => {
+  wrapper.classList.contains("sidebar-open") ? closeSidebar() : openSidebar();
 });
+overlay.addEventListener("click", closeSidebar);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
+window.addEventListener("resize", () => { if (!isMobile()) { overlay.classList.remove("visible"); openSidebar(); } });
 
 const savedUser = localStorage.getItem("gamigame_user");
 
@@ -44,116 +74,101 @@ const displayName = student.full_name || student.username || "Siswa";
 document.getElementById("studentNameTop").textContent = displayName;
 document.querySelector(".avatar").textContent = displayName.charAt(0).toUpperCase();
 
-const questions = [
-  {
-    question: 'What is the meaning of "wake up" in Indonesian?',
-    options: [
-      "Tidur malam",
-      "Bangun tidur",
-      "Pergi ke sekolah",
-      "Makan siang",
-    ],
-    correctAnswer: 1,
-  },
-  {
-    question: "Choose the correct Simple Present sentence.",
-    options: [
-      "She go to school every day.",
-      "She goes to school every day.",
-      "She going to school every day.",
-      "She gone to school every day.",
-    ],
-    correctAnswer: 1,
-  },
-  {
-    question: 'What is the meaning of "have breakfast"?',
-    options: [
-      "Sarapan",
-      "Mengerjakan PR",
-      "Bermain game",
-      "Tidur",
-    ],
-    correctAnswer: 0,
-  },
-  {
-    question: "Complete the sentence: I ___ English every day.",
-    options: [
-      "studies",
-      "study",
-      "studying",
-      "studied",
-    ],
-    correctAnswer: 1,
-  },
-  {
-    question: "Which question is correct?",
-    options: [
-      "Do you practice English every day?",
-      "Does you practice English every day?",
-      "Are you practice English every day?",
-      "Is you practice English every day?",
-    ],
-    correctAnswer: 0,
-  },
-  {
-    question: 'What is the Indonesian meaning of "do homework"?',
-    options: [
-      "Membaca buku",
-      "Pergi tidur",
-      "Mengerjakan PR",
-      "Mandi pagi",
-    ],
-    correctAnswer: 2,
-  },
-  {
-    question: "Choose the correct negative sentence.",
-    options: [
-      "I do not play games before studying.",
-      "I does not play games before studying.",
-      "I am not play games before studying.",
-      "I not play games before studying.",
-    ],
-    correctAnswer: 0,
-  },
-  {
-    question: "Complete the conversation: A: How are you today? B: ___",
-    options: [
-      "I am fine, thank you.",
-      "I wake up at five.",
-      "I go to school.",
-      "I do homework.",
-    ],
-    correctAnswer: 0,
-  },
-  {
-    question: "Which sentence talks about a daily routine?",
-    options: [
-      "I usually wake up at 5 a.m.",
-      "I went to Bali last year.",
-      "I am watching TV now.",
-      "I will study tomorrow.",
-    ],
-    correctAnswer: 0,
-  },
-  {
-    question: "Complete the sentence: He ___ breakfast at six o'clock.",
-    options: [
-      "have",
-      "has",
-      "having",
-      "had",
-    ],
-    correctAnswer: 1,
-  },
-];
+// ─── Helper ───────────────────────────────────────────────────────────────────
+function escapeHtml(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
+async function apiGet(path) {
+  const response = await fetch(path);
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok || result.success === false) {
+    throw new Error(result.message || "Terjadi kesalahan saat menghubungi server.");
+  }
+
+  return result.data || {};
+}
+
+async function submitQuizResult(quizId, selectedAnswers) {
+  const token = localStorage.getItem("gamigame_token");
+
+  const response = await fetch("/api/quiz-results", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ quiz_id: quizId, selected_answers: selectedAnswers }),
+  });
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok || result.success === false) {
+    throw new Error(result.message || "Gagal menyimpan hasil kuis.");
+  }
+
+  return result.data.result;
+}
+
+// ─── Mode: daftar kuis atau kerjakan kuis ─────────────────────────────────────
+const quizListSection = document.getElementById("quizListSection");
+const quizPlaySection = document.getElementById("quizPlaySection");
+const quizListGrid = document.getElementById("quizListGrid");
+
+const params = new URLSearchParams(window.location.search);
+const quizId = params.get("id");
+
+function renderQuizCard(quiz) {
+  const materialTitle = quiz.material ? quiz.material.title : "Materi tidak tersedia";
+  const minutes = Math.round((quiz.time_limit || 600) / 60);
+
+  return `
+    <div class="material-list-card">
+      <h5>${escapeHtml(quiz.title)}</h5>
+      <p>${escapeHtml(quiz.description)}</p>
+      <p class="text-muted" style="font-size: 13px;">Materi: ${escapeHtml(materialTitle)}</p>
+      <div class="material-badges">
+        <span>${quiz.questions.length} Soal</span>
+        <span>+${quiz.total_points} Poin</span>
+        <span>${minutes} menit</span>
+      </div>
+      <a class="btn btn-primary btn-sm" href="/quiz?id=${quiz._id}">
+        <i class="bi bi-play-circle-fill"></i> Mulai Kuis
+      </a>
+    </div>
+  `;
+}
+
+async function loadQuizList() {
+  try {
+    const data = await apiGet("/api/quizzes?is_active=true");
+    const quizzes = data.quizzes || [];
+
+    if (!quizzes.length) {
+      quizListGrid.innerHTML = `<p class="text-muted">Belum ada kuis yang tersedia. Coba lagi nanti.</p>`;
+      return;
+    }
+
+    quizListGrid.innerHTML = quizzes.map(renderQuizCard).join("");
+  } catch (error) {
+    quizListGrid.innerHTML = `<p class="text-danger">Gagal memuat kuis: ${escapeHtml(error.message)}</p>`;
+  }
+}
+
+// ─── Pengerjaan kuis ───────────────────────────────────────────────────────────
+let currentQuiz = null;
+let questions = [];
 let currentQuestionIndex = 0;
-let userAnswers = Array(questions.length).fill(null);
+let userAnswers = [];
 let timeLeft = 600;
 let timerInterval;
-
-totalQuestions.textContent = questions.length;
-unansweredQuestions.textContent = questions.length;
 
 const formatTime = (seconds) => {
   const minutes = Math.floor(seconds / 60);
@@ -163,6 +178,7 @@ const formatTime = (seconds) => {
 };
 
 const startTimer = () => {
+  clearInterval(timerInterval);
   timerText.textContent = formatTime(timeLeft);
 
   timerInterval = setInterval(() => {
@@ -211,7 +227,7 @@ const renderQuestion = () => {
 
     optionElement.innerHTML = `
       <span class="answer-letter">${String.fromCharCode(65 + index)}</span>
-      <span class="answer-text">${option}</span>
+      <span class="answer-text">${escapeHtml(option)}</span>
     `;
 
     optionElement.addEventListener("click", () => {
@@ -254,7 +270,7 @@ previousButton.addEventListener("click", () => {
 nextButton.addEventListener("click", () => {
   const currentAnswer = userAnswers[currentQuestionIndex];
 
-  if (currentAnswer === null) {
+  if (currentAnswer === null || currentAnswer === undefined) {
     alert("Pilih salah satu jawaban terlebih dahulu.");
     return;
   }
@@ -267,31 +283,17 @@ nextButton.addEventListener("click", () => {
   }
 });
 
-const getDecisionTreeRecommendation = (score) => {
-  if (score >= 85) {
-    return {
-      title: "Rekomendasi: Materi Pengayaan",
-      message:
-        "Skor kamu sangat baik. Sistem Decision Tree merekomendasikan materi pengayaan: Daily Conversation Practice.",
-    };
-  }
-
-  if (score >= 60) {
-    return {
-      title: "Rekomendasi: Latihan Tambahan",
-      message:
-        "Skor kamu cukup baik. Sistem Decision Tree merekomendasikan latihan tambahan pada Simple Present Tense.",
-    };
-  }
-
-  return {
-    title: "Rekomendasi: Ulangi Materi Dasar",
-    message:
-      "Skor kamu masih perlu ditingkatkan. Sistem Decision Tree merekomendasikan untuk mengulang materi Vocabulary: Daily Activities.",
-  };
+const CATEGORY_ICONS = {
+  practice: "bi-pencil-square",
+  remedial: "bi-arrow-counterclockwise",
 };
 
-const finishQuiz = () => {
+const CATEGORY_LABELS = {
+  practice: "Latihan",
+  remedial: "Remedial",
+};
+
+const finishQuiz = async () => {
   clearInterval(timerInterval);
 
   const totalCorrect = userAnswers.reduce((score, answer, index) => {
@@ -303,29 +305,39 @@ const finishQuiz = () => {
   }, 0);
 
   const scorePercent = Math.round((totalCorrect / questions.length) * 100);
-  const pointResult = totalCorrect * 10;
-  const recommendation = getDecisionTreeRecommendation(scorePercent);
 
   finalScore.textContent = `${totalCorrect}/${questions.length}`;
-  earnedPoints.textContent = `+${pointResult} Poin`;
+  finalScorePercent.textContent = `${scorePercent}%`;
 
-  resultTitle.textContent = recommendation.title;
-  resultMessage.textContent = recommendation.message;
+  try {
+    const result = await submitQuizResult(currentQuiz._id, userAnswers);
+    const recommendation = result.recommendation;
+    const isHighAchiever = !!recommendation.is_high_achiever;
+    const icon = isHighAchiever ? "bi-stars" : CATEGORY_ICONS[recommendation.type] || "bi-award-fill";
+    const categoryClass = isHighAchiever ? "category-achievement" : `category-${recommendation.type}`;
 
-  const previousPoints = Number(localStorage.getItem("gamigame_points") || 1250);
-  localStorage.setItem("gamigame_points", previousPoints + pointResult);
+    earnedPoints.textContent = `+${result.earned_points} Poin`;
+    resultTitle.textContent = recommendation.title;
+    resultMessage.textContent = recommendation.message;
+    resultCategoryLabel.textContent = isHighAchiever
+      ? "Lencana Prestasi"
+      : CATEGORY_LABELS[recommendation.type] || recommendation.type;
 
-  localStorage.setItem(
-    "gamigame_last_quiz_result",
-    JSON.stringify({
-      quiz_title: "Daily Conversation Practice Quiz",
-      score: scorePercent,
-      correct: totalCorrect,
-      total: questions.length,
-      points: pointResult,
-      recommendation: recommendation.title,
-    })
-  );
+    resultIcon.className = `result-icon ${categoryClass}`;
+    resultIconGlyph.className = `bi ${icon}`;
+    resultCategory.className = `result-category ${categoryClass}`;
+    resultCategoryIcon.className = `bi ${icon}`;
+
+    const previousPoints = Number(localStorage.getItem("gamigame_points") || 0);
+    localStorage.setItem("gamigame_points", previousPoints + result.earned_points);
+  } catch (error) {
+    earnedPoints.textContent = "+0 Poin";
+    resultTitle.textContent = "Kuis Selesai";
+    resultMessage.textContent = `Skor kamu ${scorePercent}%, tapi hasil gagal disimpan ke server: ${error.message}`;
+    resultCategoryLabel.textContent = "-";
+    resultIcon.className = "result-icon";
+    resultCategory.className = "result-category";
+  }
 
   const modalElement = document.getElementById("resultModal");
   const resultModal = new bootstrap.Modal(modalElement);
@@ -335,7 +347,7 @@ const finishQuiz = () => {
 retryButton.addEventListener("click", () => {
   currentQuestionIndex = 0;
   userAnswers = Array(questions.length).fill(null);
-  timeLeft = 600;
+  timeLeft = currentQuiz ? currentQuiz.time_limit : 600;
 
   const modalElement = document.getElementById("resultModal");
   const resultModal = bootstrap.Modal.getInstance(modalElement);
@@ -346,5 +358,45 @@ retryButton.addEventListener("click", () => {
   renderQuestion();
 });
 
-renderQuestion();
-startTimer();
+async function loadQuizPlay(id) {
+  try {
+    const data = await apiGet(`/api/quizzes/${id}`);
+    currentQuiz = data.quiz;
+
+    document.getElementById("quizHeroTitle").textContent = currentQuiz.title;
+    document.getElementById("quizHeroDescription").textContent = currentQuiz.description;
+    document.getElementById("quizHeroQuestionCount").textContent = currentQuiz.questions.length;
+    document.getElementById("quizHeroTimeLimit").textContent = Math.round(currentQuiz.time_limit / 60);
+    document.getElementById("quizHeroPoints").textContent = currentQuiz.total_points;
+    document.getElementById("quizRewardPoints").textContent = `+${currentQuiz.total_points} Poin`;
+
+    questions = currentQuiz.questions.map((question) => ({
+      question: question.question_text,
+      options: question.options,
+      correctAnswer: question.correct_answer_index,
+    }));
+
+    currentQuestionIndex = 0;
+    userAnswers = Array(questions.length).fill(null);
+    timeLeft = currentQuiz.time_limit;
+
+    totalQuestions.textContent = questions.length;
+    unansweredQuestions.textContent = questions.length;
+
+    renderQuestion();
+    startTimer();
+  } catch (error) {
+    questionText.textContent = "Kuis tidak ditemukan";
+    answerList.innerHTML = `<p class="text-danger">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+if (quizId) {
+  quizListSection.style.display = "none";
+  quizPlaySection.style.display = "";
+  loadQuizPlay(quizId);
+} else {
+  quizListSection.style.display = "";
+  quizPlaySection.style.display = "none";
+  loadQuizList();
+}

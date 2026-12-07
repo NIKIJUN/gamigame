@@ -1,7 +1,7 @@
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
 
-const connectDB = require("../config/database");
+const connectDB = require("../../config/db");
 const Material = require("../models/Material");
 const Quiz = require("../models/Quiz");
 
@@ -73,7 +73,7 @@ const seedEnglishData = async () => {
     const conversationMaterial = await Material.create({
       title: "Daily Conversation Practice",
       slug: "daily-conversation-practice",
-      description: "Materi pengayaan untuk melatih percakapan Bahasa Inggris sehari-hari.",
+      description: "Materi lanjutan untuk melatih percakapan Bahasa Inggris sehari-hari.",
       content: `
         <h2>Daily Conversation Practice</h2>
         <p>Materi ini membantu siswa melatih speaking melalui percakapan sederhana.</p>
@@ -85,7 +85,7 @@ const seedEnglishData = async () => {
         <p>Bima: No, I go to school by bicycle.</p>
       `,
       category: "speaking",
-      material_type: "enrichment",
+      material_type: "basic",
       level: "intermediate",
       estimated_time: 15,
       points_reward: 120,
@@ -102,7 +102,7 @@ const seedEnglishData = async () => {
         <p>In the evening, I do my homework and study English. I usually go to bed at nine o'clock.</p>
       `,
       category: "reading",
-      material_type: "practice",
+      material_type: "basic",
       level: "beginner",
       estimated_time: 15,
       points_reward: 100,
@@ -187,7 +187,7 @@ const seedEnglishData = async () => {
 
     await Quiz.create({
       title: "Daily Conversation Practice Quiz",
-      description: "Kuis pengayaan untuk vocabulary, grammar, dan daily conversation.",
+      description: "Kuis lanjutan untuk vocabulary, grammar, dan daily conversation.",
       material: conversationMaterial._id,
       total_points: 100,
       time_limit: 600,

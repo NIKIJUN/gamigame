@@ -37,6 +37,15 @@ const authenticate = async (req, res, next) => {
   }
 };
 
+const requireRole = (...roles) => (req, res, next) => {
+  if (!req.user || !roles.includes(req.user.role)) {
+    return errorResponse(res, 403, "Akses ditolak untuk role ini", []);
+  }
+
+  next();
+};
+
 module.exports = {
   authenticate,
+  requireRole,
 };

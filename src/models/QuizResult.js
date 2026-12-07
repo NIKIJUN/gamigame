@@ -111,7 +111,7 @@ const quizResultSchema = new mongoose.Schema(
     recommendation: {
       type: {
         type: String,
-        enum: ["enrichment", "practice", "remedial"],
+        enum: ["practice", "remedial"],
         required: true,
       },
       title: {
@@ -124,9 +124,39 @@ const quizResultSchema = new mongoose.Schema(
       },
       recommended_material_type: {
         type: String,
-        enum: ["basic", "practice", "enrichment", "remedial"],
+        enum: ["basic", "remedial"],
         required: true,
       },
+      category: {
+        type: String,
+        enum: ["vocabulary", "grammar", "reading", "speaking", "listening", "writing"],
+        default: null,
+      },
+      weak_skills: {
+        type: [String],
+        enum: ["vocabulary", "grammar", "reading", "speaking", "listening", "writing"],
+        default: [],
+      },
+      is_high_achiever: {
+        type: Boolean,
+        default: false,
+      },
+    },
+
+    is_remedial: {
+      type: Boolean,
+      default: false,
+    },
+
+    remedial_attempt: {
+      type: Number,
+      default: 0,
+    },
+
+    parent_result: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "QuizResult",
+      default: null,
     },
   },
   {
