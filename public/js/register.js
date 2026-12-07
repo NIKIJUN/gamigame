@@ -11,10 +11,15 @@ const roleInput = document.getElementById("role");
 const roleTabs = document.querySelectorAll(".role-tab");
 const tabIndicator = document.querySelector(".tab-indicator");
 const loginLink = document.getElementById("loginLink");
+const classField = document.getElementById("classField");
+const classInput = document.getElementById("class");
 
 // Pre-select role from URL query param
 const params = new URLSearchParams(window.location.search);
-const initialRole = params.get("role") === "teacher" ? "teacher" : "student";
+// Nilai peran harus sama dengan enum role di src/models/User.js
+const VALID_ROLES = ["student", "teacher", "principal"];
+const requestedRole = params.get("role");
+const initialRole = VALID_ROLES.includes(requestedRole) ? requestedRole : "student";
 setRole(initialRole);
 
 updateLoginLink();
@@ -29,6 +34,8 @@ function setRole(role) {
   } else {
     tabIndicator.classList.remove("right");
   }
+  // Kelas hanya untuk siswa
+  classField.classList.toggle("hidden", role !== "student");
   updateLoginLink();
 }
 
@@ -64,7 +71,7 @@ function hideAlert() {
 
 function setLoading(loading) {
   registerBtn.disabled = loading;
-  btnText.textContent = loading ? "Memproses..." : "Daftar Sekarang";
+  btnText.textContent = loading ? "Memproses..." : "Daftar";
   btnLoader.classList.toggle("hidden", !loading);
 }
 
@@ -81,9 +88,15 @@ registerForm.addEventListener("submit", async (e) => {
   const email = document.getElementById("email").value.trim();
   const password = passwordInput.value;
   const confirmPassword = confirmPasswordInput.value;
+  const studentClass = role === "student" ? classInput.value : "";
 
   if (!full_name || !username || !email || !password || !confirmPassword) {
     showAlert("danger", "Semua field wajib diisi.");
+    return;
+  }
+
+  if (role === "student" && !studentClass) {
+    showAlert("danger", "Kelas wajib dipilih.");
     return;
   }
 
@@ -118,7 +131,14 @@ registerForm.addEventListener("submit", async (e) => {
     const response = await fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role, full_name, username, email, password }),
+      body: JSON.stringify({
+        role,
+        full_name,
+        username,
+        email,
+        password,
+        ...(role === "student" && { class: studentClass }),
+      }),
     });
 
     const result = await response.json();
@@ -128,11 +148,9 @@ registerForm.addEventListener("submit", async (e) => {
       return;
     }
 
-    showAlert(
-      "success",
-      `Pendaftaran berhasil! 🎉 Kami mengirim link verifikasi ke <strong>${email}</strong>. Cek inbox (dan folder spam) kamu, lalu klik link untuk mengaktifkan akun.`
-    );
-    registerForm.reset();
+    // Lanjut ke halaman "Cek surelmu"; surel dikirim sebagai parameter URL
+    // dan ditampilkan verify.js sebagai teks.
+    window.location.href = `/verify?email=${encodeURIComponent(email)}`;
   } catch {
     showAlert("danger", "Tidak dapat terhubung ke server. Pastikan server berjalan.");
   } finally {

@@ -6,6 +6,8 @@
 
   <title>Beranda Siswa - Gamigame</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     rel="stylesheet"
@@ -16,6 +18,7 @@
     rel="stylesheet"
   />
 
+  <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/dashboard-student.css" />
 </head>
 <body>
@@ -34,37 +37,32 @@
       </div>
 
       <nav class="sidebar-menu">
-        <a href="/dashboard-student" class="menu-item active">
+        <a href="/dashboard-student" class="menu-item active" data-tooltip="Beranda">
           <i class="bi bi-house-door-fill"></i>
           <span>Beranda</span>
         </a>
 
-        <a href="/material" class="menu-item">
+        <a href="/material" class="menu-item" data-tooltip="Materi English">
           <i class="bi bi-book-fill"></i>
           <span>Materi English</span>
         </a>
 
-        <a href="/quiz" class="menu-item">
+        <a href="/quiz" class="menu-item" data-tooltip="Kuis English">
           <i class="bi bi-journal-check"></i>
           <span>Kuis English</span>
         </a>
 
-        <a href="#" class="menu-item">
-          <i class="bi bi-stars"></i>
-          <span>Pengayaan</span>
+        <a href="/dashboard-flashcard" class="menu-item" data-tooltip="Latihan Kosakata">
+          <i class="bi bi-collection"></i>
+          <span>Latihan Kosakata</span>
         </a>
 
-        <a href="#" class="menu-item">
+        <a href="/lencana" class="menu-item" data-tooltip="Lencana">
           <i class="bi bi-award-fill"></i>
           <span>Lencana</span>
         </a>
 
-        <a href="#" class="menu-item">
-          <i class="bi bi-trophy-fill"></i>
-          <span>Leaderboard</span>
-        </a>
-
-        <a href="#" class="menu-item">
+        <a href="/profil" class="menu-item" data-tooltip="Profil">
           <i class="bi bi-person-fill"></i>
           <span>Profil</span>
         </a>
@@ -91,9 +89,21 @@
             <span id="topPoints">1.250</span>
           </div>
 
-          <div class="notification">
-            <i class="bi bi-bell"></i>
-            <span>3</span>
+          <div class="notification" id="notificationToggle">
+            <button type="button" class="notification-bell" id="notificationBell">
+              <i class="bi bi-bell"></i>
+              <span id="notificationCount" class="hidden"></span>
+            </button>
+
+            <div class="notification-panel" id="notificationPanel">
+              <div class="notification-panel-header">
+                <h6>Notifikasi</h6>
+                <button type="button" id="notificationMarkRead">Tandai semua dibaca</button>
+              </div>
+              <div class="notification-list" id="notificationList">
+                <p class="notification-empty">Memuat notifikasi...</p>
+              </div>
+            </div>
           </div>
 
           <div class="profile">
@@ -103,11 +113,6 @@
               <small>Siswa</small>
             </div>
           </div>
-
-          <a href="/material" class="btn btn-primary">
-            <i class="bi bi-book-fill"></i>
-            Materi
-          </a>
 
           <button class="btn logout-btn" id="logoutButton">
             <i class="bi bi-box-arrow-right"></i>
@@ -189,42 +194,6 @@
           <section class="card-section">
             <div class="section-header">
               <h5>
-                <i class="bi bi-diagram-3-fill text-primary"></i>
-                Rekomendasi Decision Tree
-              </h5>
-              <a href="#">Lihat detail</a>
-            </div>
-
-            <div class="recommendation-box">
-              <div class="recommendation-icon">
-                <i class="bi bi-cpu-fill"></i>
-              </div>
-
-              <div class="recommendation-content">
-                <span class="recommendation-label">Rekomendasi Belajar Hari Ini</span>
-                <h5>Materi Pengayaan: Daily Conversation Practice</h5>
-                <p>
-                  Berdasarkan hasil kuis terakhir, sistem Decision Tree menilai kamu sudah
-                  cukup kuat pada vocabulary dasar. Kamu disarankan mencoba materi pengayaan
-                  untuk melatih percakapan sehari-hari.
-                </p>
-
-                <div class="decision-path">
-                  <span>Skor Vocabulary: 85</span>
-                  <span>Grammar: 72</span>
-                  <span>Rekomendasi: Pengayaan</span>
-                </div>
-
-                <a href="/material" class="btn btn-primary btn-sm mt-3">
-                  Mulai Materi Pengayaan
-                </a>
-              </div>
-            </div>
-          </section>
-
-          <section class="card-section">
-            <div class="section-header">
-              <h5>
                 <i class="bi bi-award-fill text-primary"></i>
                 Lencana & Notifikasi Terbaru
               </h5>
@@ -274,48 +243,12 @@
             <div class="section-header">
               <h5>
                 <i class="bi bi-lightning-charge-fill text-warning"></i>
-                Akses Cepat
+                Materi & Kuis Terbaru
               </h5>
             </div>
 
-            <div class="quick-grid">
-              <div class="quick-card purple-card">
-                <i class="bi bi-card-text"></i>
-                <h6>Vocabulary</h6>
-                <p>Daily Activities</p>
-                <a href="/material" class="btn btn-sm btn-primary">
-                  Lanjutkan
-                </a>
-              </div>
-
-              <div class="quick-card green-card">
-                <i class="bi bi-pencil-square"></i>
-                <h6>Grammar</h6>
-                <p>Simple Present Tense</p>
-                <a href="/material" class="btn btn-sm btn-success">
-                  Lanjutkan
-                </a>
-              </div>
-
-              <div class="quick-card blue-card">
-                <span class="deadline">Sisa 3 hari</span>
-                <i class="bi bi-chat-left-text-fill"></i>
-                <h6>Vocabulary Quiz</h6>
-                <p>Daily Routine</p>
-                <a href="/quiz" class="btn btn-sm btn-info text-white">
-                  Kerjakan
-                </a>
-              </div>
-
-              <div class="quick-card orange-card">
-                <span class="deadline orange-text">Pengayaan</span>
-                <i class="bi bi-stars"></i>
-                <h6>Speaking Practice</h6>
-                <p>Daily Conversation</p>
-                <a href="/material" class="btn btn-sm btn-warning text-white">
-                  Mulai
-                </a>
-              </div>
+            <div class="quick-grid" id="quickAccessGrid">
+              <p class="text-muted mb-0">Memuat materi & kuis terbaru...</p>
             </div>
           </section>
 
@@ -403,58 +336,6 @@
             </div>
           </section>
         </div>
-
-        <aside class="leaderboard-card">
-          <div class="section-header">
-            <h5>
-              <i class="bi bi-trophy-fill text-warning"></i>
-              Leaderboard English Class
-            </h5>
-            <a href="#">Lihat semua</a>
-          </div>
-
-          <div class="leaderboard-list">
-            <div class="leaderboard-item">
-              <div class="rank gold">1</div>
-              <div class="leader-avatar">A</div>
-              <strong>Aulia</strong>
-              <span>1.450 ⭐</span>
-            </div>
-
-            <div class="leaderboard-item current">
-              <div class="rank silver">2</div>
-              <div class="leader-avatar">F</div>
-              <strong>Fahmira <small>(Kamu)</small></strong>
-              <span>1.250 ⭐</span>
-            </div>
-
-            <div class="leaderboard-item">
-              <div class="rank bronze">3</div>
-              <div class="leader-avatar">N</div>
-              <strong>Nanda</strong>
-              <span>980 ⭐</span>
-            </div>
-
-            <div class="leaderboard-item">
-              <div class="rank">4</div>
-              <div class="leader-avatar">R</div>
-              <strong>Riko</strong>
-              <span>870 ⭐</span>
-            </div>
-
-            <div class="leaderboard-item">
-              <div class="rank">5</div>
-              <div class="leader-avatar">S</div>
-              <strong>Siti</strong>
-              <span>760 ⭐</span>
-            </div>
-          </div>
-
-          <button class="btn btn-outline-primary w-100 mt-4">
-            Lihat Peringkat Lengkap
-            <i class="bi bi-chevron-right"></i>
-          </button>
-        </aside>
       </div>
     </main>
   </div>

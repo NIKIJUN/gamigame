@@ -1,0 +1,424 @@
+/* ==========================================================================
+   tokens.css — GamiGame
+   Nilai di berkas ini diambil langsung dari koleksi variabel "GamiGame",
+   gaya teks, dan gaya efek pada halaman "Fondasi & Komponen" di Figma.
+   Jangan menulis warna, ukuran huruf, atau jarak secara langsung di berkas
+   CSS lain. Selalu pakai variabel di bawah ini.
+   ========================================================================== */
+
+:root {
+  /* ---------- Warna ---------- */
+  --warna-utama: #0e7c86;          /* warna/utama — tombol utama, tautan, tajuk */
+  --warna-utama-lembut: #e1f1f2;   /* warna/utama-lembut — latar chip & bagian aktif */
+  --warna-di-atas-utama: #ffffff;  /* warna/di-atas-utama — teks di atas warna utama */
+
+  --warna-pencapaian: #d98a2b;        /* warna/pencapaian — lencana, sorotan prestasi */
+  --warna-pencapaian-lembut: #fcefd8; /* warna/pencapaian-lembut — latar lencana */
+  --warna-pencapaian-teks: #8a5216;   /* warna/pencapaian-teks — teks di atas latar lencana */
+
+  --warna-latar: #f2f6f7;          /* warna/latar — latar halaman */
+  --warna-permukaan: #ffffff;      /* warna/permukaan — kartu, panel, formulir */
+  --warna-permukaan-redup: #e8eeef;/* warna/permukaan-redup — bar kosong, baris genap */
+
+  --warna-teks: #17292e;           /* warna/teks — teks utama */
+  --warna-teks-sekunder: #5a6b70;  /* warna/teks-sekunder — keterangan, label */
+  --warna-garis: #dce4e6;          /* warna/garis — garis tepi & pemisah */
+
+  /* Enam warna berikut belum ada di Figma; ditambahkan untuk keadaan pesan
+     (berhasil/gagal) dan modal. */
+  --warna-di-atas-utama-redup: rgba(255, 255, 255, 0.78); /* teks sekunder di atas warna utama */
+  --warna-kesalahan: #b3261e;            /* teks & tepi pesan gagal */
+  --warna-kesalahan-lembut: #fdecea;     /* latar pesan gagal */
+  --warna-berhasil: #1f7a4d;             /* teks & tepi pesan berhasil */
+  --warna-berhasil-lembut: #e3f3ea;      /* latar pesan berhasil */
+  --warna-tirai: rgba(23, 41, 46, 0.45); /* latar gelap di belakang modal */
+
+  /* ---------- Jarak ---------- */
+  --jarak-1: 4px;
+  --jarak-2: 8px;
+  --jarak-3: 12px;
+  --jarak-4: 16px;
+  --jarak-6: 24px;
+  --jarak-8: 32px;
+  /* Perluasan skala untuk tata letak halaman penuh (bukan dari komponen Figma) */
+  --jarak-12: 48px;
+  --jarak-16: 64px;
+
+  /* ---------- Sudut ---------- */
+  --sudut-kecil: 8px;    /* bar nilai, kolom isian */
+  --sudut-sedang: 12px;  /* tombol */
+  --sudut-besar: 16px;   /* kartu, panel */
+  --sudut-penuh: 999px;  /* chip */
+
+  /* ---------- Huruf ---------- */
+  --huruf-judul: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --huruf-isi: "Inter", "Segoe UI", system-ui, sans-serif;
+
+  /* Judul Halaman — Plus Jakarta Sans Bold 28/36 */
+  --ukuran-judul-halaman: 28px;
+  --tinggi-judul-halaman: 36px;
+  --berat-judul-halaman: 700;
+
+  /* Judul Bagian — Plus Jakarta Sans SemiBold 18/26 */
+  --ukuran-judul-bagian: 18px;
+  --tinggi-judul-bagian: 26px;
+  --berat-judul-bagian: 600;
+
+  /* Teks — Inter Regular 15/22 */
+  --ukuran-teks: 15px;
+  --tinggi-teks: 22px;
+  --berat-teks: 400;
+
+  /* Teks Tebal — Inter SemiBold 15/22 */
+  --berat-teks-tebal: 600;
+
+  /* Teks Kecil — Inter Medium 13/18 */
+  --ukuran-teks-kecil: 13px;
+  --tinggi-teks-kecil: 18px;
+  --berat-teks-kecil: 500;
+
+  /* ---------- Bayangan ---------- */
+  /* Bayangan Kartu — drop shadow 0 2 8, rgba(23,41,46,0.06) */
+  --bayangan-kartu: 0 2px 8px rgba(23, 41, 46, 0.06);
+
+  /* ---------- Ukuran komponen ---------- */
+  --ikon: 24px;             /* seluruh ikon di Figma berukuran 24 x 24 */
+  --ikon-kecil: 20px;       /* ikon di dalam kartu pilihan peran */
+  --tinggi-tombol: 46px;    /* Tombol/Utama: padding 12 atas-bawah, 24 kiri-kanan */
+  --tinggi-isian: 44px;     /* kolom isian di dalam Kolom/Isian */
+  --tinggi-chip: 26px;      /* padding 4 atas-bawah, 10 kiri-kanan */
+  --tinggi-bar-nilai: 38px;
+  --lebar-formulir: 320px;  /* Kolom/Isian */
+  --ukuran-logo: 40px;           /* kotak logo GamiGame */
+  --ukuran-logo-kecil: 32px;     /* kotak logo GamiGame (mobile) */
+  --ukuran-lingkaran-ikon: 64px; /* lingkaran berisi ikon (mis. amplop di Verifikasi Surel) */
+}
+
+/* ==========================================================================
+   Kelas dasar — pakai ini daripada menulis ulang gaya huruf di tiap halaman
+   ========================================================================== */
+
+body {
+  margin: 0;
+  background: var(--warna-latar);
+  color: var(--warna-teks);
+  font-family: var(--huruf-isi);
+  font-size: var(--ukuran-teks);
+  line-height: var(--tinggi-teks);
+}
+
+.judul-halaman {
+  font-family: var(--huruf-judul);
+  font-size: var(--ukuran-judul-halaman);
+  line-height: var(--tinggi-judul-halaman);
+  font-weight: var(--berat-judul-halaman);
+  margin: 0;
+}
+
+.judul-bagian {
+  font-family: var(--huruf-judul);
+  font-size: var(--ukuran-judul-bagian);
+  line-height: var(--tinggi-judul-bagian);
+  font-weight: var(--berat-judul-bagian);
+  margin: 0;
+}
+
+.teks-tebal { font-weight: var(--berat-teks-tebal); }
+
+.teks-kecil {
+  font-size: var(--ukuran-teks-kecil);
+  line-height: var(--tinggi-teks-kecil);
+  font-weight: var(--berat-teks-kecil);
+  color: var(--warna-teks-sekunder);
+}
+
+/* Warna teks & latar */
+.teks-sekunder { color: var(--warna-teks-sekunder); }
+
+.latar-utama {
+  background: var(--warna-utama);
+  color: var(--warna-di-atas-utama);
+}
+
+.teks-redup-terang,
+.latar-utama .teks-kecil.teks-redup-terang {
+  color: var(--warna-di-atas-utama-redup);
+}
+
+/* Merek: tautan logo + nama, mewarisi warna teks induknya */
+.merek { color: inherit; }
+
+/* Tanda logo GamiGame */
+.logo-tanda {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-family: var(--huruf-judul);
+  font-size: var(--ukuran-judul-bagian);
+  font-weight: var(--berat-judul-bagian);
+  background: var(--warna-utama);
+  color: var(--warna-di-atas-utama);
+}
+
+.logo-tanda.terang {
+  background: var(--warna-permukaan);
+  color: var(--warna-utama);
+}
+
+/* Kotak peringatan. Nama kelas mengikuti skrip yang memasangnya:
+   login.js/register.js: "alert-box success" | "alert-box danger"
+   verify.js:            "resend-alert success" | "resend-alert danger" */
+.alert-box,
+.resend-alert {
+  padding: var(--jarak-3) var(--jarak-4);
+  border-radius: var(--sudut-kecil);
+  font-size: var(--ukuran-teks-kecil);
+  line-height: var(--tinggi-teks-kecil);
+  font-weight: var(--berat-teks-kecil);
+}
+
+.alert-box.danger,
+.resend-alert.danger {
+  background: var(--warna-kesalahan-lembut);
+  color: var(--warna-kesalahan);
+  border: 1px solid var(--warna-kesalahan);
+}
+
+.alert-box.success,
+.resend-alert.success {
+  background: var(--warna-berhasil-lembut);
+  color: var(--warna-berhasil);
+  border: 1px solid var(--warna-berhasil);
+}
+
+/* Lingkaran berisi ikon (Verifikasi Surel) */
+.lingkaran-ikon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--ukuran-lingkaran-ikon);
+  height: var(--ukuran-lingkaran-ikon);
+  border-radius: var(--sudut-penuh);
+  background: var(--warna-utama-lembut);
+  color: var(--warna-utama);
+}
+
+/* Kotak pemberitahuan netral (mis. "Akunmu belum diverifikasi" di Login) */
+.kotak-pemberitahuan {
+  padding: var(--jarak-4);
+  border-radius: var(--sudut-sedang);
+  background: var(--warna-permukaan-redup);
+  color: var(--warna-teks);
+}
+
+/* Tirai modal */
+.tirai { background: var(--warna-tirai); }
+
+/* Pemuat berputar */
+.pemuat {
+  width: var(--jarak-4);
+  height: var(--jarak-4);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--sudut-penuh);
+  animation: pemuat-putar 0.7s linear infinite;
+}
+
+@keyframes pemuat-putar { to { transform: rotate(360deg); } }
+
+/* Kartu pilihan (mis. pilihan peran di Pendaftaran).
+   Keadaan terpilih memakai kelas .active karena itulah yang dipasang register.js. */
+.kartu-pilihan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jarak-1);
+  width: 100%;
+  padding: var(--jarak-4);
+  text-align: left;
+  font-family: var(--huruf-isi);
+  font-size: var(--ukuran-teks);
+  line-height: var(--tinggi-teks);
+  font-weight: var(--berat-teks-tebal);
+  background: var(--warna-permukaan);
+  color: var(--warna-teks);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--sudut-sedang);
+  cursor: pointer;
+}
+
+.kartu-pilihan.active {
+  background: var(--warna-utama-lembut);
+  color: var(--warna-utama);
+  border-color: var(--warna-utama);
+}
+
+.kartu-pilihan:focus-visible {
+  outline: 2px solid var(--warna-utama);
+  outline-offset: 1px;
+}
+
+/* Ikon centang bulat: lingkaran --warna-utama, centang --warna-di-atas-utama */
+.ikon-centang { color: var(--warna-utama); }
+.ikon-centang .centang { stroke: var(--warna-di-atas-utama); }
+
+/* Kartu / panel */
+.kartu {
+  background: var(--warna-permukaan);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--sudut-besar);
+  box-shadow: var(--bayangan-kartu);
+  padding: var(--jarak-6);
+}
+
+/* Tombol */
+.tombol-utama,
+.tombol-sekunder,
+.tombol-teks {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--jarak-2);
+  font-family: var(--huruf-isi);
+  font-size: var(--ukuran-teks);
+  font-weight: var(--berat-teks-tebal);
+  line-height: var(--tinggi-teks);
+  border-radius: var(--sudut-sedang);
+  cursor: pointer;
+}
+
+.tombol-utama {
+  padding: var(--jarak-3) var(--jarak-6);
+  background: var(--warna-utama);
+  color: var(--warna-di-atas-utama);
+  border: none;
+}
+
+.tombol-sekunder {
+  padding: var(--jarak-3) var(--jarak-6);
+  background: var(--warna-permukaan);
+  color: var(--warna-teks);
+  border: 1px solid var(--warna-garis);
+}
+
+.tombol-utama:disabled,
+.tombol-sekunder:disabled { cursor: progress; }
+
+.tombol-teks {
+  padding: var(--jarak-1);
+  background: none;
+  color: var(--warna-utama);
+  border: none;
+}
+
+/* Kolom isian */
+.kolom-isian {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jarak-2);
+}
+
+.kolom-isian label {
+  font-size: var(--ukuran-teks-kecil);
+  line-height: var(--tinggi-teks-kecil);
+  font-weight: var(--berat-teks-kecil);
+  color: var(--warna-teks-sekunder);
+}
+
+.kolom-isian input,
+.kolom-isian select,
+.kolom-isian textarea {
+  height: var(--tinggi-isian);
+  padding: 0 var(--jarak-3);
+  font-family: var(--huruf-isi);
+  font-size: var(--ukuran-teks);
+  color: var(--warna-teks);
+  background: var(--warna-permukaan);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--sudut-kecil);
+  box-sizing: border-box;
+}
+
+.kolom-isian input:focus,
+.kolom-isian select:focus,
+.kolom-isian textarea:focus {
+  outline: 2px solid var(--warna-utama);
+  outline-offset: 1px;
+  border-color: var(--warna-utama);
+}
+
+.pesan-kesalahan {
+  font-size: var(--ukuran-teks-kecil);
+  line-height: var(--tinggi-teks-kecil);
+  color: var(--warna-kesalahan);
+}
+
+/* Chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jarak-1);
+  height: var(--tinggi-chip);
+  padding: var(--jarak-1) 10px;
+  border-radius: var(--sudut-penuh);
+  font-size: var(--ukuran-teks-kecil);
+  font-weight: var(--berat-teks-kecil);
+  box-sizing: border-box;
+}
+
+.chip-remedial,
+.chip-latihan {
+  background: var(--warna-utama-lembut);
+  color: var(--warna-utama);
+}
+
+.chip-prestasi {
+  background: var(--warna-pencapaian-lembut);
+  color: var(--warna-pencapaian-teks);
+}
+
+/* Bar nilai */
+.bar-nilai {
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-3);
+  min-height: var(--tinggi-bar-nilai);
+  padding: var(--jarak-2) var(--jarak-3);
+  background: var(--warna-permukaan-redup);
+  border-radius: var(--sudut-kecil);
+}
+
+.bar-nilai .jalur {
+  flex: 1;
+  height: var(--jarak-2);
+  background: var(--warna-permukaan);
+  border-radius: var(--sudut-penuh);
+  overflow: hidden;
+}
+
+.bar-nilai .terisi {
+  height: 100%;
+  background: var(--warna-utama);
+  border-radius: var(--sudut-penuh);
+}
+
+/* Ikon */
+.ikon {
+  width: var(--ikon);
+  height: var(--ikon);
+  flex: none;
+}
+
+/* Keadaan kosong */
+.keadaan-kosong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--jarak-4);
+  max-width: 360px;
+  margin: 0 auto;
+  padding: var(--jarak-8) var(--jarak-6);
+  text-align: center;
+  color: var(--warna-teks-sekunder);
+}

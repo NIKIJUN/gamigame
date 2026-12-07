@@ -1,5 +1,7 @@
 const params = new URLSearchParams(window.location.search);
 const token = params.get("token");
+// Diisi register.js setelah pendaftaran berhasil: /verify?email=...
+const emailFromUrl = (params.get("email") || "").trim();
 
 function showState(id) {
   ["stateLoading", "stateSuccess", "stateError", "stateNoToken"].forEach((s) => {
@@ -20,6 +22,7 @@ async function resendVerification(emailInputId, alertId, btnId) {
     return;
   }
 
+  const label = btn.textContent;
   btn.disabled = true;
   btn.textContent = "Mengirim...";
 
@@ -38,7 +41,7 @@ async function resendVerification(emailInputId, alertId, btnId) {
     alertEl.textContent = "Tidak dapat terhubung ke server.";
   } finally {
     btn.disabled = false;
-    btn.textContent = "Kirim Ulang Email Verifikasi";
+    btn.textContent = label;
   }
 }
 
@@ -49,6 +52,16 @@ document.getElementById("resendBtn").addEventListener("click", () =>
 document.getElementById("resendBtn2").addEventListener("click", () =>
   resendVerification("resendEmail2", "resendAlert2", "resendBtn2")
 );
+
+// Surel yang diketahui dari ?email=: tampilkan sebagai teks (bukan HTML),
+// isi kolom kirim ulang, dan sembunyikan kolom isian di keadaan "Cek surelmu".
+if (emailFromUrl) {
+  document.getElementById("sentToText").textContent =
+    `Tautan verifikasi sudah dikirim ke ${emailFromUrl}. Buka tautan itu untuk mengaktifkan akunmu, lalu masuk.`;
+  document.getElementById("resendEmail2").value = emailFromUrl;
+  document.getElementById("resendEmail").value = emailFromUrl;
+  document.getElementById("resendEmail2Field").classList.add("hidden");
+}
 
 // Main flow
 if (!token) {

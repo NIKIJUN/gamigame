@@ -3,111 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Masuk — Gamigame</title>
+  <title>Masuk — GamiGame</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/login.css" />
 </head>
 <body>
 
-  <div class="auth-bg">
-    <div class="blob b1"></div>
-    <div class="blob b2"></div>
-    <div class="blob b3"></div>
+  <div class="masuk">
 
-    <div class="auth-card">
-
-      <a href="/" class="brand">
-        <span class="brand-icon">🎮</span>
-        <span class="brand-name">Gamigame</span>
+    <!-- Panel kiri (desktop saja) -->
+    <aside class="masuk-panel latar-utama">
+      <a href="/" class="merek">
+        <span class="logo-tanda terang">G</span>
+        <span class="judul-bagian">GamiGame</span>
       </a>
 
-      <h1 class="auth-title">Selamat Datang!</h1>
-      <p class="auth-sub">Pilih peranmu, lalu masuk ke akun</p>
-
-      <div class="role-tabs">
-        <button class="role-tab" data-role="student" type="button">
-          🎓 Siswa
-        </button>
-        <button class="role-tab" data-role="teacher" type="button">
-          👩‍🏫 Guru
-        </button>
-        <span class="tab-indicator"></span>
+      <div class="masuk-panel-isi">
+        <h2 class="judul-halaman">Belajar bahasa Inggris,<br>selangkah demi selangkah.</h2>
+        <p class="teks-redup-terang">Kerjakan kuis, lihat aspek yang perlu diperkuat, dan ikuti rekomendasi belajar yang disusun untukmu.</p>
       </div>
 
-      <div class="alert-box hidden" id="alertBox" role="alert"></div>
+      <p class="teks-kecil teks-redup-terang">SMK Negeri 1 Mazino</p>
+    </aside>
 
-      <form id="loginForm" novalidate>
-        <input type="hidden" id="role" value="student" />
+    <!-- Kolom formulir -->
+    <main class="masuk-utama">
+      <div class="masuk-formulir">
 
-        <div class="field">
-          <label for="email">Email</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="nama@email.com"
-            autocomplete="email"
-            required
-          />
+        <a href="/" class="merek merek-kecil">
+          <span class="logo-tanda">G</span>
+          <span class="judul-bagian">GamiGame</span>
+        </a>
+
+        <header class="masuk-kepala">
+          <h1 class="judul-halaman">Masuk</h1>
+          <p class="teks-sekunder">Lanjutkan belajarmu dari terakhir kali.</p>
+        </header>
+
+        <!-- Muncul hanya bila server menolak masuk dengan kode EMAIL_NOT_VERIFIED -->
+        <div class="kotak-pemberitahuan pemberitahuan-belum-verifikasi hidden" id="unverifiedBox" role="status">
+          <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <div class="pemberitahuan-isi">
+            <p class="teks-tebal">Akunmu belum diverifikasi</p>
+            <p class="teks-kecil">Buka tautan yang dikirim ke <span id="unverifiedEmail"></span>, lalu masuk lagi. Kalau surelnya tidak ada, kirim ulang tautannya.</p>
+            <button type="button" class="tombol-sekunder" id="resendVerificationBtn">Kirim Ulang Verifikasi</button>
+          </div>
         </div>
 
-        <div class="field">
-          <div class="field-label-row">
-            <label for="password">Password</label>
-            <a href="#" class="forgot-link" id="forgotPasswordLink">Lupa password?</a>
-          </div>
-          <div class="input-wrap">
+        <div class="alert-box hidden" id="alertBox" role="alert"></div>
+
+        <form id="loginForm" class="masuk-isian" novalidate>
+
+          <div class="kolom-isian">
+            <label for="email">Surel</label>
             <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Masukkan password"
-              autocomplete="current-password"
+              type="email"
+              id="email"
+              name="email"
+              placeholder="nama@email.com"
+              autocomplete="email"
               required
             />
-            <button type="button" class="eye-btn" id="togglePassword" aria-label="Tampilkan password">
-              <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
           </div>
-        </div>
 
-        <button type="submit" class="submit-btn" id="loginBtn">
-          <span id="btnText">Masuk</span>
-          <span id="btnLoader" class="loader hidden"></span>
-        </button>
-      </form>
+          <div class="kolom-isian">
+            <label for="password">Kata sandi</label>
+            <div class="isian-sandi">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Masukkan kata sandi"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" class="tombol-teks tombol-mata" id="togglePassword" aria-label="Tampilkan kata sandi">
+                <svg id="eyeIcon" class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
 
-      <p class="switch-auth">
-        Belum punya akun?
-        <a href="/register" id="registerLink">Daftar di sini</a>
-      </p>
+          <a href="#" class="tombol-teks lupa-sandi" id="forgotPasswordLink">Lupa kata sandi?</a>
 
-    </div>
+          <button type="submit" class="tombol-utama tombol-penuh" id="loginBtn">
+            <span id="btnText">Masuk</span>
+            <span id="btnLoader" class="loader pemuat hidden"></span>
+          </button>
+        </form>
+
+        <p class="masuk-kaki">
+          <span class="teks-kecil">Belum punya akun?</span>
+          <a href="/register" class="tombol-teks" id="registerLink">Daftar</a>
+        </p>
+
+      </div>
+    </main>
   </div>
 
-  <!-- Forgot Password Modal -->
-  <div class="modal-overlay hidden" id="forgotModal" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle">
-    <div class="modal-card">
-      <button class="modal-close-x" id="forgotModalCloseX" aria-label="Tutup">&times;</button>
-      <div class="modal-icon">🔑</div>
-      <h2 class="modal-title" id="forgotModalTitle">Lupa Password?</h2>
-      <p class="modal-desc">Masukkan email akun kamu. Kami akan mengirim link untuk membuat password baru.</p>
+  <!-- Modal Lupa Kata Sandi -->
+  <div class="modal-overlay tirai hidden" id="forgotModal" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle">
+    <div class="modal-card kartu">
+      <button class="tombol-teks modal-close-x" id="forgotModalCloseX" aria-label="Tutup">
+        <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <h2 class="judul-bagian" id="forgotModalTitle">Lupa kata sandi?</h2>
+      <p class="teks-sekunder">Masukkan surel akunmu. Kami akan mengirim tautan untuk membuat kata sandi baru.</p>
 
       <div class="alert-box hidden" id="forgotAlertBox" role="alert"></div>
 
-      <div class="field">
-        <label for="forgotEmail">Email</label>
+      <div class="kolom-isian">
+        <label for="forgotEmail">Surel</label>
         <input type="email" id="forgotEmail" placeholder="nama@email.com" autocomplete="email" />
       </div>
 
-      <button type="button" class="submit-btn" id="forgotSubmitBtn">
+      <button type="button" class="tombol-utama tombol-penuh" id="forgotSubmitBtn">
         <span id="forgotBtnText">Kirim Link Reset</span>
-        <span id="forgotBtnLoader" class="loader hidden"></span>
+        <span id="forgotBtnLoader" class="loader pemuat hidden"></span>
       </button>
 
-      <button type="button" class="modal-cancel" id="forgotModalCancel">Kembali ke Login</button>
+      <button type="button" class="tombol-teks" id="forgotModalCancel">Kembali ke halaman Masuk</button>
     </div>
   </div>
 

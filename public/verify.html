@@ -3,69 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Verifikasi Email — Gamigame</title>
+  <title>Verifikasi Surel — GamiGame</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <!-- Kerangka dua kolom dipakai bersama dengan halaman Masuk -->
+  <link rel="stylesheet" href="/css/login.css" />
   <link rel="stylesheet" href="/css/verify.css" />
 </head>
 <body>
-  <div class="auth-bg">
-    <div class="blob b1"></div>
-    <div class="blob b2"></div>
 
-    <div class="verify-card" id="verifyCard">
+  <div class="masuk">
 
-      <a href="/" class="brand">
-        <span class="brand-icon">🎮</span>
-        <span class="brand-name">Gamigame</span>
+    <!-- Panel kiri (desktop saja) -->
+    <aside class="masuk-panel latar-utama">
+      <a href="/" class="merek">
+        <span class="logo-tanda terang">G</span>
+        <span class="judul-bagian">GamiGame</span>
       </a>
 
-      <!-- Loading state -->
-      <div id="stateLoading" class="state">
-        <div class="spinner"></div>
-        <h2>Memverifikasi email kamu...</h2>
-        <p>Mohon tunggu sebentar.</p>
+      <div class="masuk-panel-isi">
+        <h2 class="judul-halaman">Belajar bahasa Inggris,<br>selangkah demi selangkah.</h2>
+        <p class="teks-redup-terang">Kerjakan kuis, lihat aspek yang perlu diperkuat, dan ikuti rekomendasi belajar yang disusun untukmu.</p>
       </div>
 
-      <!-- Success state -->
-      <div id="stateSuccess" class="state hidden">
-        <div class="state-icon success-icon">✅</div>
-        <h2>Email Berhasil Diverifikasi!</h2>
-        <p>Selamat! Akunmu sudah aktif. Sekarang kamu bisa mulai belajar dan kumpulkan poin.</p>
-        <a href="/login" class="btn-primary">Masuk Sekarang →</a>
+      <p class="teks-kecil teks-redup-terang">SMK Negeri 1 Mazino</p>
+    </aside>
+
+    <!-- Kolom kanan -->
+    <main class="masuk-utama">
+      <div class="masuk-formulir">
+
+        <a href="/" class="merek merek-kecil">
+          <span class="logo-tanda">G</span>
+          <span class="judul-bagian">GamiGame</span>
+        </a>
+
+        <!-- Sedang memverifikasi (ada ?token=) -->
+        <section id="stateLoading" class="keadaan hidden" aria-live="polite">
+          <span class="lingkaran-ikon"><span class="pemuat"></span></span>
+          <div class="keadaan-teks">
+            <h1 class="judul-halaman">Memverifikasi surelmu</h1>
+            <p class="teks-sekunder">Mohon tunggu sebentar.</p>
+          </div>
+        </section>
+
+        <!-- Verifikasi berhasil -->
+        <section id="stateSuccess" class="keadaan hidden">
+          <span class="lingkaran-ikon">
+            <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </span>
+          <div class="keadaan-teks">
+            <h1 class="judul-halaman">Surelmu sudah terverifikasi</h1>
+            <p class="teks-sekunder">Akunmu sudah aktif. Sekarang kamu bisa masuk dan mulai belajar.</p>
+          </div>
+          <a href="/login" class="tombol-utama tombol-penuh">Masuk</a>
+        </section>
+
+        <!-- Tautan tidak valid / kedaluwarsa -->
+        <section id="stateError" class="keadaan hidden">
+          <span class="lingkaran-ikon">
+            <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/></svg>
+          </span>
+          <div class="keadaan-teks">
+            <h1 class="judul-halaman" id="errorTitle">Tautan tidak valid</h1>
+            <p class="teks-sekunder" id="errorMsg">Tautan verifikasi sudah kedaluwarsa atau tidak valid. Minta tautan baru di bawah.</p>
+          </div>
+          <div class="kirim-ulang">
+            <div class="kolom-isian">
+              <label for="resendEmail">Surel</label>
+              <input type="email" id="resendEmail" placeholder="nama@email.com" autocomplete="email" />
+            </div>
+            <button id="resendBtn" class="tombol-sekunder tombol-penuh" type="button">Kirim Ulang</button>
+            <div class="resend-alert hidden" id="resendAlert" role="status"></div>
+          </div>
+          <a href="/login" class="tombol-teks">Kembali ke halaman masuk</a>
+        </section>
+
+        <!-- Cek surelmu (tanpa ?token=, mis. setelah mendaftar) -->
+        <section id="stateNoToken" class="keadaan hidden">
+          <span class="lingkaran-ikon">
+            <svg class="ikon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>
+          </span>
+          <div class="keadaan-teks">
+            <h1 class="judul-halaman">Cek surelmu</h1>
+            <p class="teks-sekunder" id="sentToText">Tautan verifikasi sudah dikirim ke surelmu. Buka tautan itu untuk mengaktifkan akunmu, lalu masuk.</p>
+          </div>
+          <p class="teks-kecil">Belum menerima surel? Periksa folder spam, atau kirim ulang tautannya.</p>
+          <div class="kirim-ulang">
+            <!-- Disembunyikan verify.js bila surel sudah diketahui dari ?email= -->
+            <div class="kolom-isian" id="resendEmail2Field">
+              <label for="resendEmail2">Surel</label>
+              <input type="email" id="resendEmail2" placeholder="nama@email.com" autocomplete="email" />
+            </div>
+            <button id="resendBtn2" class="tombol-sekunder tombol-penuh" type="button">Kirim Ulang</button>
+            <div class="resend-alert hidden" id="resendAlert2" role="status"></div>
+          </div>
+          <a href="/login" class="tombol-teks">Kembali ke halaman masuk</a>
+        </section>
+
       </div>
-
-      <!-- Error state -->
-      <div id="stateError" class="state hidden">
-        <div class="state-icon error-icon">⚠️</div>
-        <h2 id="errorTitle">Token Tidak Valid</h2>
-        <p id="errorMsg">Link verifikasi sudah kadaluarsa atau tidak valid. Minta link baru di bawah.</p>
-
-        <div class="resend-wrap">
-          <label for="resendEmail">Email kamu</label>
-          <input type="email" id="resendEmail" placeholder="nama@email.com" />
-          <button id="resendBtn" class="btn-primary" type="button">Kirim Ulang Email Verifikasi</button>
-          <div class="resend-alert hidden" id="resendAlert"></div>
-        </div>
-      </div>
-
-      <!-- No token state -->
-      <div id="stateNoToken" class="state hidden">
-        <div class="state-icon">📧</div>
-        <h2>Cek Email Kamu</h2>
-        <p>Kami sudah mengirim link verifikasi ke emailmu. Klik link di email untuk mengaktifkan akun.</p>
-        <p class="hint">Tidak menerima email? Cek folder spam, atau kirim ulang link.</p>
-
-        <div class="resend-wrap">
-          <label for="resendEmail2">Email kamu</label>
-          <input type="email" id="resendEmail2" placeholder="nama@email.com" />
-          <button id="resendBtn2" class="btn-primary" type="button">Kirim Ulang Email Verifikasi</button>
-          <div class="resend-alert hidden" id="resendAlert2"></div>
-        </div>
-      </div>
-
-    </div>
+    </main>
   </div>
 
   <script src="/js/verify.js"></script>

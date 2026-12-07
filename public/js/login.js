@@ -1,14 +1,13 @@
 const loginForm = document.getElementById("loginForm");
 const alertBox = document.getElementById("alertBox");
+const unverifiedBox = document.getElementById("unverifiedBox");
+const unverifiedEmail = document.getElementById("unverifiedEmail");
+const resendVerificationBtn = document.getElementById("resendVerificationBtn");
 const loginBtn = document.getElementById("loginBtn");
 const btnText = document.getElementById("btnText");
 const btnLoader = document.getElementById("btnLoader");
 const togglePassword = document.getElementById("togglePassword");
 const passwordInput = document.getElementById("password");
-const roleInput = document.getElementById("role");
-const roleTabs = document.querySelectorAll(".role-tab");
-const tabIndicator = document.querySelector(".tab-indicator");
-const registerLink = document.getElementById("registerLink");
 
 // Forgot password modal elements
 const forgotModal = document.getElementById("forgotModal");
@@ -21,24 +20,33 @@ const forgotBtnLoader = document.getElementById("forgotBtnLoader");
 const forgotEmail = document.getElementById("forgotEmail");
 const forgotAlertBox = document.getElementById("forgotAlertBox");
 
-// Pre-select role from URL query param
-const params = new URLSearchParams(window.location.search);
-const initialRole = params.get("role") === "teacher" ? "teacher" : "student";
-setRole(initialRole);
-updateRegisterLink();
+// ── Akun belum diverifikasi ──────────────────────────────────────────────────
+let unverifiedAddress = "";
 
-function setRole(role) {
-  roleInput.value = role;
-  roleTabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.role === role));
-  tabIndicator.classList.toggle("right", role === "teacher");
-  updateRegisterLink();
+function showUnverified(email) {
+  unverifiedAddress = email;
+  unverifiedEmail.textContent = email; // sebagai teks, bukan HTML
+  unverifiedBox.classList.remove("hidden");
 }
 
-function updateRegisterLink() {
-  registerLink.href = `/register?role=${roleInput.value}`;
+function hideUnverified() {
+  unverifiedBox.classList.add("hidden");
 }
 
-roleTabs.forEach((tab) => tab.addEventListener("click", () => setRole(tab.dataset.role)));
+resendVerificationBtn.addEventListener("click", async () => {
+  resendVerificationBtn.disabled = true;
+  resendVerificationBtn.textContent = "Mengirim...";
+  await sendResendRequest(unverifiedAddress);
+  resendVerificationBtn.disabled = false;
+  resendVerificationBtn.textContent = "Kirim Ulang Verifikasi";
+});
+
+// Halaman tujuan setelah masuk, berdasarkan peran akun (enum role di src/models/User.js).
+const DASHBOARD_BY_ROLE = {
+  student: "/dashboard-student",
+  teacher: "/dashboard-teacher",
+  principal: "/dashboard-principal",
+};
 
 togglePassword.addEventListener("click", () => {
   passwordInput.type = passwordInput.type === "password" ? "text" : "password";
@@ -139,6 +147,22 @@ forgotSubmitBtn.addEventListener("click", async () => {
     if (result.success) {
       showForgotAlert("success", result.message);
       forgotSubmitBtn.style.display = "none";
+    } else if (result.code === "EMAIL_NOT_VERIFIED") {
+      forgotAlertBox.className = "alert-box danger";
+      forgotAlertBox.innerHTML = `${result.message} <button type="button" id="resendFromForgot" class="tombol-sekunder tombol-penuh">Kirim Ulang Verifikasi</button>`;
+      document.getElementById("resendFromForgot").addEventListener("click", async () => {
+        try {
+          const r = await fetch("/api/auth/resend-verification", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email }),
+          });
+          const data = await r.json();
+          showForgotAlert(data.success ? "success" : "danger", data.message);
+        } catch {
+          showForgotAlert("danger", "Tidak dapat terhubung ke server.");
+        }
+      });
     } else {
       showForgotAlert("danger", result.message || "Terjadi kesalahan. Coba lagi.");
     }
@@ -154,6 +178,7 @@ forgotSubmitBtn.addEventListener("click", async () => {
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   hideAlert();
+  hideUnverified();
 
   const email = document.getElementById("email").value.trim();
   const password = passwordInput.value;
@@ -176,13 +201,7 @@ loginForm.addEventListener("submit", async (e) => {
 
     if (!response.ok || !result.success) {
       if (result.code === "EMAIL_NOT_VERIFIED") {
-        showAlert(
-          "danger",
-          `${result.message} <button id="resendInline" style="margin-top:8px;display:block;width:100%;padding:8px;background:#7c3aed;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit;">Kirim Ulang Email Verifikasi</button>`
-        );
-        document.getElementById("resendInline").addEventListener("click", () =>
-          sendResendRequest(email)
-        );
+        showUnverified(email);
       } else {
         showAlert("danger", result.message || "Email atau password salah.");
       }
@@ -192,10 +211,15 @@ loginForm.addEventListener("submit", async (e) => {
     localStorage.setItem("gamigame_token", result.data.token);
     localStorage.setItem("gamigame_user", JSON.stringify(result.data.user));
 
+    const destination = DASHBOARD_BY_ROLE[result.data.user.role];
+    if (!destination) {
+      showAlert("danger", "Peran akun tidak dikenali. Hubungi admin.");
+      return;
+    }
+
     showAlert("success", "Login berhasil! Mengalihkan...");
-    const role = result.data.user.role;
     setTimeout(() => {
-      window.location.href = role === "teacher" ? "/dashboard-teacher" : "/dashboard-student";
+      window.location.href = destination;
     }, 700);
   } catch {
     showAlert("danger", "Tidak dapat terhubung ke server. Pastikan server berjalan.");

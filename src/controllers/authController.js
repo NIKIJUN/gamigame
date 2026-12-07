@@ -9,6 +9,12 @@ const { sendVerificationEmail, sendPasswordResetEmail } = require("../utils/emai
 const register = async (req, res) => {
   try {
     const { role, full_name, username, email, password } = req.body;
+    const studentClass =
+      role === "student" && typeof req.body.class === "string" ? req.body.class.trim() : undefined;
+
+    if (role === "student" && !studentClass) {
+      return errorResponse(res, 422, "Kelas wajib diisi untuk siswa", []);
+    }
 
     if (await User.findOne({ email })) {
       return errorResponse(res, 409, "Email sudah terdaftar", []);
@@ -27,6 +33,7 @@ const register = async (req, res) => {
       full_name,
       username,
       email,
+      class: studentClass,
       password: hashedPassword,
       is_verified: false,
       verification_token: verificationToken,
@@ -114,6 +121,7 @@ const resendVerification = async (req, res) => {
 // ── Login ─────────────────────────────────────────────────────────────────────
 const login = async (req, res) => {
   try {
+    // Peran tidak dikirim dari formulir; selalu diambil dari akun yang ditemukan.
     const { email, password } = req.body;
 
     const user = await User.findOne({ email }).select("+password");
@@ -164,9 +172,13 @@ const forgotPassword = async (req, res) => {
 
     const user = await User.findOne({ email });
 
-    // Always return success to prevent email enumeration
-    if (!user || !user.is_verified) {
-      return successResponse(res, 200, "Jika email terdaftar dan sudah diverifikasi, link reset akan dikirim.", {});
+    if (!user) {
+      // Return success to prevent email enumeration
+      return successResponse(res, 200, "Jika email terdaftar, link reset akan dikirim.", {});
+    }
+
+    if (!user.is_verified) {
+      return errorResponse(res, 403, "Akun ini belum diverifikasi. Silakan cek emailmu dan klik link verifikasi terlebih dahulu.", [], "EMAIL_NOT_VERIFIED");
     }
 
     const resetToken = crypto.randomBytes(32).toString("hex");

@@ -3,7 +3,7 @@ const { body } = require("express-validator");
 const registerValidator = [
   body("role")
     .notEmpty().withMessage("Role wajib dipilih")
-    .isIn(["student", "teacher"]).withMessage("Role harus siswa atau guru"),
+    .isIn(["student", "teacher", "principal"]).withMessage("Role harus siswa, guru, atau kepala sekolah"),
 
   body("full_name")
     .notEmpty().withMessage("Nama lengkap wajib diisi")

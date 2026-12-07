@@ -31,8 +31,18 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["student", "teacher"],
+      enum: ["student", "teacher", "principal"],
       required: true,
+    },
+    class: {
+      type: String,
+      trim: true,
+      required: [
+        function () {
+          return this.role === "student";
+        },
+        "Kelas wajib diisi untuk siswa",
+      ],
     },
     is_active: {
       type: Boolean,
