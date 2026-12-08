@@ -1,193 +1,10 @@
 /* ==========================================================================
    dashboard-student.css — Beranda Siswa
+   Kerangka (sidebar, bilah atas, navigasi bawah) ada di kerangka-siswa.css.
    Semua nilai diambil dari tokens.css. Angka mentah yang tersisa:
    - batas mobile 900px di @media (variabel CSS tidak bisa dipakai di sana);
-   - tebal garis 1px/2px, mengikuti cara tokens.css menulis garis dan outline.
+   - tebal garis 2px pada lencana, mengikuti cara tokens.css menulis garis.
    ========================================================================== */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-h1,
-h2,
-p,
-ul {
-  margin: 0;
-}
-
-ul {
-  padding: 0;
-  list-style: none;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.bi {
-  font-size: var(--ikon);
-  line-height: 1;
-}
-
-.teks-utama { color: var(--warna-utama); }
-
-/* ---------- Kerangka ---------- */
-
-.dashboard-wrapper {
-  min-height: 100vh;
-}
-
-/* ---------- Sidebar (desktop) ---------- */
-
-.sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--jarak-6);
-  width: var(--lebar-sidebar);
-  padding: var(--jarak-6) var(--jarak-4) var(--jarak-6);
-  background: var(--warna-permukaan);
-  border-right: 1px solid var(--warna-garis);
-}
-
-.sidebar-merek {
-  display: flex;
-  align-items: center;
-  gap: var(--jarak-3);
-  padding: 0 var(--jarak-3);
-}
-
-.sidebar-merek .logo-tanda {
-  width: var(--ukuran-logo-kecil);
-  height: var(--ukuran-logo-kecil);
-  border-radius: var(--sudut-kecil);
-}
-
-.merek-nama {
-  font-family: var(--huruf-judul);
-  font-size: var(--ukuran-judul-bagian);
-  line-height: var(--tinggi-judul-bagian);
-  font-weight: var(--berat-judul-bagian);
-}
-
-.sidebar-menu {
-  display: flex;
-  flex-direction: column;
-  gap: var(--jarak-1);
-}
-
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: var(--jarak-3);
-  padding: var(--jarak-3);
-  border-radius: var(--sudut-sedang);
-  color: var(--warna-teks-sekunder);
-}
-
-.menu-item:hover {
-  background: var(--warna-latar);
-  color: var(--warna-teks);
-}
-
-.menu-item.active {
-  background: var(--warna-utama-lembut);
-  color: var(--warna-utama);
-  font-weight: var(--berat-teks-tebal);
-}
-
-.menu-item:focus-visible,
-.navigasi-item:focus-visible,
-.tombol-keluar:focus-visible {
-  outline: 2px solid var(--warna-utama);
-  outline-offset: 1px;
-}
-
-/* Kartu pengguna di dasar sidebar */
-.kartu-pengguna {
-  display: flex;
-  align-items: center;
-  gap: var(--jarak-3);
-  margin-top: auto;
-  padding: var(--jarak-3);
-  background: var(--warna-latar);
-  border-radius: var(--sudut-sedang);
-}
-
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--ukuran-avatar);
-  height: var(--ukuran-avatar);
-  border-radius: var(--sudut-penuh);
-  background: var(--warna-utama-lembut);
-  color: var(--warna-utama);
-  font-size: var(--ukuran-teks-kecil);
-  line-height: var(--tinggi-teks-kecil);
-  font-weight: var(--berat-teks-tebal);
-}
-
-.kartu-pengguna-teks {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.kartu-pengguna-teks strong {
-  font-weight: var(--berat-teks-tebal);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tombol-keluar {
-  display: inline-flex;
-  flex: none;
-  padding: var(--jarak-1);
-  background: none;
-  border: none;
-  border-radius: var(--sudut-kecil);
-  color: var(--warna-teks-sekunder);
-  cursor: pointer;
-}
-
-.tombol-keluar:hover {
-  color: var(--warna-teks);
-}
-
-/* Bilah atas & navigasi bawah hanya untuk mobile */
-.bilah-atas,
-.navigasi-bawah {
-  display: none;
-}
-
-/* ---------- Isi utama ---------- */
-
-.main-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--jarak-6);
-  margin-left: var(--lebar-sidebar);
-  padding: var(--jarak-8);
-}
-
-.sapaan {
-  display: flex;
-  flex-direction: column;
-  gap: var(--jarak-1);
-}
 
 .kisi {
   display: grid;
@@ -343,17 +160,6 @@ a {
   gap: var(--jarak-3);
 }
 
-.kotak-ikon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--ukuran-kotak-ikon);
-  height: var(--ukuran-kotak-ikon);
-  border-radius: var(--sudut-kecil);
-  background: var(--warna-utama-lembut);
-  color: var(--warna-utama);
-}
 
 .daftar-kotak {
   display: grid;
@@ -416,27 +222,6 @@ a {
    ========================================================================== */
 
 @media (max-width: 900px) {
-  .sidebar {
-    display: none;
-  }
-
-  .bilah-atas {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--jarak-3) var(--jarak-4);
-    background: var(--warna-permukaan);
-  }
-
-  .bilah-atas .sidebar-merek {
-    padding: 0;
-  }
-
-  .main-content {
-    gap: var(--jarak-4);
-    margin-left: 0;
-    padding: var(--jarak-6) var(--jarak-4) calc(var(--tinggi-navigasi-bawah) + var(--jarak-6));
-  }
 
   .sapaan-tanggal {
     display: none;
@@ -461,29 +246,4 @@ a {
     column-gap: var(--jarak-3);
   }
 
-  .navigasi-bawah {
-    position: fixed;
-    inset: auto 0 0 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    height: var(--tinggi-navigasi-bawah);
-    background: var(--warna-permukaan);
-    border-top: 1px solid var(--warna-garis);
-  }
-
-  .navigasi-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--jarak-1);
-    color: var(--warna-teks-sekunder);
-    font-size: var(--ukuran-teks-kecil);
-    line-height: var(--tinggi-teks-kecil);
-    font-weight: var(--berat-teks-kecil);
-  }
-
-  .navigasi-item.active {
-    color: var(--warna-utama);
-  }
 }

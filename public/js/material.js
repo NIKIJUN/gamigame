@@ -1,60 +1,15 @@
+// ─── material.js — Daftar Materi (+ mode detail lama) ─────────────────────────
+// Sesi, kartu pengguna, apiGet, createEl, idOf, capitalize: lihat kerangka-siswa.js.
+
 const startQuizButton = document.getElementById("startQuizButton");
 
-// ─── Sidebar Toggle ───────────────────────────────────────────────────────────
-const toggleBtn = document.getElementById("toggleSidebar");
-const wrapper   = document.querySelector(".material-wrapper");
+const materialListSection = document.getElementById("materialListSection");
+const materialDetailSection = document.getElementById("materialDetailSection");
+const materialListGrid = document.getElementById("materialListGrid");
 
-const overlay = document.createElement("div");
-overlay.className = "sidebar-overlay";
-document.body.appendChild(overlay);
+const params = new URLSearchParams(window.location.search);
+const materialId = params.get("id");
 
-const isMobile = () => window.innerWidth <= 900;
-
-const openSidebar = () => {
-  wrapper.classList.add("sidebar-open");
-  toggleBtn.querySelector("i").className = "bi bi-x-lg";
-  if (isMobile()) overlay.classList.add("visible");
-};
-
-const closeSidebar = () => {
-  wrapper.classList.remove("sidebar-open");
-  toggleBtn.querySelector("i").className = "bi bi-list";
-  overlay.classList.remove("visible");
-};
-
-isMobile() ? closeSidebar() : openSidebar();
-
-toggleBtn.addEventListener("click", () => {
-  wrapper.classList.contains("sidebar-open") ? closeSidebar() : openSidebar();
-});
-overlay.addEventListener("click", closeSidebar);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
-window.addEventListener("resize", () => { if (!isMobile()) { overlay.classList.remove("visible"); openSidebar(); } });
-
-const savedUser = localStorage.getItem("gamigame_user");
-
-let student = {
-  full_name: "Fahmira",
-  username: "fahmira",
-  role: "student",
-};
-
-if (savedUser) {
-  try {
-    student = JSON.parse(savedUser);
-  } catch (error) {
-    console.log("Data user tidak valid");
-  }
-}
-
-const displayName = student.full_name || student.username || "Siswa";
-
-document.getElementById("studentNameTop").textContent = displayName;
-
-const avatar = document.querySelector(".avatar");
-avatar.textContent = displayName.charAt(0).toUpperCase();
-
-// ─── Helper ───────────────────────────────────────────────────────────────────
 function escapeHtml(value) {
   if (value === null || value === undefined) return "";
   return String(value)
@@ -65,64 +20,157 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function capitalize(text) {
-  if (!text) return "";
-  return text.charAt(0).toUpperCase() + text.slice(1);
+// ─── Daftar materi ────────────────────────────────────────────────────────────
+// Urutan chip saringan: urutan prioritas aspek yang sama dengan Beranda.
+const SKILL_ORDER = ["vocabulary", "reading", "grammar", "speaking", "listening", "writing"];
+
+// Label tingkat; nilainya dari field level di model Material.
+const LEVEL_LABELS = { beginner: "Pemula", intermediate: "Menengah", advanced: "Lanjutan" };
+
+let allMaterials = [];
+let activeSkill = null; // null = Semua
+
+function showListError(message) {
+  const box = $("pesanGagal");
+  box.textContent = message;
+  box.hidden = false;
 }
 
-async function apiGet(path) {
-  const response = await fetch(path);
-  const result = await response.json().catch(() => ({}));
+// Hasil kuis terbaru per materi. results dari server sudah urut terbaru dulu.
+function latestResultByMaterial(results) {
+  const byMaterial = new Map();
+  results.forEach((result) => {
+    if (!result.material) return;
+    const key = idOf(result.material);
+    if (!byMaterial.has(key)) byMaterial.set(key, result);
+  });
+  return byMaterial;
+}
 
-  if (!response.ok || result.success === false) {
-    throw new Error(result.message || "Terjadi kesalahan saat menghubungi server.");
+function renderMaterialCard(material, latestResult, isRecommended) {
+  const item = createEl("li");
+  item.dataset.skill = material.category;
+
+  const card = createEl("a", `kartu kartu-materi${isRecommended ? " disarankan" : ""}`);
+  card.href = `/material?id=${encodeURIComponent(material._id)}`;
+
+  // Kepala: ikon buku, aspek, chip rekomendasi
+  const head = createEl("div", "kartu-materi-kepala");
+  const iconBox = createEl("span", "kotak-ikon");
+  const bookIcon = createEl("i", "bi bi-book");
+  bookIcon.setAttribute("aria-hidden", "true");
+  iconBox.append(bookIcon);
+  head.append(iconBox, createEl("span", "teks-kecil kartu-materi-aspek", capitalize(material.category)));
+  if (isRecommended) head.append(createEl("span", "chip chip-latihan", "Disarankan untukmu"));
+
+  // Tingkat dan perkiraan waktu
+  const meta = createEl("p", "teks-kecil kartu-materi-meta");
+  const clock = createEl("i", "bi bi-stopwatch");
+  clock.setAttribute("aria-hidden", "true");
+  const metaParts = [LEVEL_LABELS[material.level] || capitalize(material.level)];
+  if (material.estimated_time != null) metaParts.push(`${material.estimated_time} menit`);
+  meta.append(clock, createEl("span", null, metaParts.filter(Boolean).join(" · ")));
+
+  // Baris bawah: status kuis dan panah
+  const bottom = createEl("div", "kartu-materi-bawah");
+  const status = createEl("p", `teks-kecil kartu-materi-status${latestResult ? " sudah" : ""}`);
+  if (latestResult) {
+    const check = createEl("i", "bi bi-check-lg");
+    check.setAttribute("aria-hidden", "true");
+    status.append(check, createEl("span", null, `Kuis sudah dikerjakan · nilai ${latestResult.score}`));
+  } else {
+    status.textContent = "Kuis belum dikerjakan";
   }
+  const arrow = createEl("i", "bi bi-arrow-right kartu-materi-panah");
+  arrow.setAttribute("aria-hidden", "true");
+  bottom.append(status, arrow);
 
-  return result.data || {};
+  card.append(head, createEl("h2", "judul-bagian", material.title), meta, bottom);
+  item.append(card);
+  return item;
 }
 
-// ─── Mode: daftar materi atau detail materi ───────────────────────────────────
-const materialListSection = document.getElementById("materialListSection");
-const materialDetailSection = document.getElementById("materialDetailSection");
-const materialListGrid = document.getElementById("materialListGrid");
+// Saringan bekerja di sisi klien: kartu disembunyikan, tidak ada muat ulang.
+function applyFilter(skill) {
+  activeSkill = skill;
+  $("saringanMateri").querySelectorAll(".chip-saring").forEach((chip) => {
+    chip.setAttribute("aria-pressed", String((chip.dataset.skill || null) === skill));
+  });
+  materialListGrid.querySelectorAll(":scope > li").forEach((item) => {
+    item.hidden = skill !== null && item.dataset.skill !== skill;
+  });
+}
 
-const params = new URLSearchParams(window.location.search);
-const materialId = params.get("id");
+function renderFilters(materials) {
+  const filters = $("saringanMateri");
+  const present = new Set(materials.map((material) => material.category));
+  const skills = [
+    ...SKILL_ORDER.filter((skill) => present.has(skill)),
+    // Kategori di luar daftar urutan tetap mendapat chip, di bagian akhir
+    ...[...present].filter((skill) => skill && !SKILL_ORDER.includes(skill)),
+  ];
 
-function renderMaterialCard(material) {
-  return `
-    <div class="material-list-card">
-      <h5>${escapeHtml(material.title)}</h5>
-      <p>${escapeHtml(material.description)}</p>
-      <div class="material-badges">
-        <span>${capitalize(material.category)}</span>
-        <span>${capitalize(material.level)}</span>
-        <span>${material.estimated_time} menit</span>
-        <span>+${material.points_reward} poin</span>
-      </div>
-      <a class="btn btn-primary btn-sm" href="/material?id=${material._id}">
-        <i class="bi bi-book-fill"></i> Baca Materi
-      </a>
-    </div>
-  `;
+  const makeChip = (label, skill) => {
+    const chip = createEl("button", "chip-saring", label);
+    chip.type = "button";
+    if (skill) chip.dataset.skill = skill;
+    chip.addEventListener("click", () => applyFilter(skill));
+    return chip;
+  };
+
+  filters.replaceChildren(makeChip("Semua", null), ...skills.map((skill) => makeChip(capitalize(skill), skill)));
+  filters.hidden = false;
+  applyFilter(activeSkill);
+}
+
+async function loadRecommendedMaterialId(latestResult) {
+  if (!latestResult) return null;
+  try {
+    // Sumber yang sama dengan tombol rekomendasi di Beranda: materi pertama
+    const data = await apiGet(`/api/recommendations/materials/${latestResult._id}`);
+    const material = (data.materials || [])[0];
+    return material ? idOf(material) : null;
+  } catch (error) {
+    return null; // tanpa rekomendasi, tidak ada kartu yang ditandai
+  }
 }
 
 async function loadMaterialList() {
-  try {
-    const data = await apiGet("/api/materials?is_active=true");
-    const materials = data.materials || [];
+  if (!token || !student.id) return; // kerangka-siswa.js sudah mengarahkan ke /login
 
-    if (!materials.length) {
-      materialListGrid.innerHTML = `<p class="text-muted">Belum ada materi yang tersedia. Coba lagi nanti.</p>`;
+  try {
+    const [materialsData, resultsData] = await Promise.all([
+      apiGet("/api/materials?is_active=true"),
+      apiGet(`/api/quiz-results/student/${student.id}`),
+    ]);
+
+    allMaterials = materialsData.materials || [];
+    const results = resultsData.results || [];
+    const latestByMaterial = latestResultByMaterial(results);
+    const recommendedId = await loadRecommendedMaterialId(results[0]);
+
+    if (!allMaterials.length) {
+      // Tanpa materi, "0 dari 0" tidak berarti apa-apa: tampilkan keadaan kosong saja
+      materialListGrid.hidden = true;
+      $("materiKosong").hidden = false;
       return;
     }
 
-    materialListGrid.innerHTML = materials.map(renderMaterialCard).join("");
+    const doneCount = allMaterials.filter((material) => latestByMaterial.has(idOf(material))).length;
+    $("ringkasanMateri").textContent = `${doneCount} dari ${allMaterials.length} materi sudah kamu kerjakan kuisnya.`;
+
+    materialListGrid.replaceChildren(
+      ...allMaterials.map((material) =>
+        renderMaterialCard(material, latestByMaterial.get(idOf(material)), idOf(material) === recommendedId)
+      )
+    );
+    renderFilters(allMaterials);
   } catch (error) {
-    materialListGrid.innerHTML = `<p class="text-danger">Gagal memuat materi: ${escapeHtml(error.message)}</p>`;
+    showListError(`Materi gagal dimuat: ${error.message}`);
   }
 }
 
+// ─── Mode detail (lama, dibangun ulang di tahap berikutnya) ───────────────────
 function renderMaterialSection(section, index) {
   const hasTranslation = Boolean(section.content_id && section.content_id.trim());
 
@@ -267,11 +315,11 @@ startQuizButton.addEventListener("click", () => {
 });
 
 if (materialId) {
-  materialListSection.style.display = "none";
+  materialListSection.hidden = true;
   materialDetailSection.style.display = "";
   loadMaterialDetail(materialId);
 } else {
-  materialListSection.style.display = "";
+  materialListSection.hidden = false;
   materialDetailSection.style.display = "none";
   loadMaterialList();
 }
