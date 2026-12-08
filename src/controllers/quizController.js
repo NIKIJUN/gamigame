@@ -1,6 +1,8 @@
 const Quiz = require("../models/Quiz");
 const Material = require("../models/Material");
 const { successResponse, errorResponse } = require("../utils/response");
+// Siswa dan tamu menerima kuis tanpa kunci jawaban dan penjelasan; penilaian di server.
+const { quizForViewer: forViewer } = require("../utils/answerKey");
 
 const createQuiz = async (req, res) => {
   try {
@@ -60,7 +62,7 @@ const getAllQuizzes = async (req, res) => {
       .sort({ createdAt: -1 });
 
     return successResponse(res, 200, "Daftar kuis berhasil diambil", {
-      quizzes,
+      quizzes: quizzes.map((quiz) => forViewer(quiz, req.user)),
     });
   } catch (error) {
     return errorResponse(res, 500, "Terjadi kesalahan server", [
@@ -80,7 +82,7 @@ const getQuizById = async (req, res) => {
     }
 
     return successResponse(res, 200, "Detail kuis berhasil diambil", {
-      quiz,
+      quiz: forViewer(quiz, req.user),
     });
   } catch (error) {
     return errorResponse(res, 500, "Terjadi kesalahan server", [

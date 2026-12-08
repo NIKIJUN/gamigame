@@ -2,10 +2,57 @@ const Quiz = require("../models/Quiz");
 const QuizResult = require("../models/QuizResult");
 const { successResponse, errorResponse } = require("../utils/response");
 const { canAccessStudent, isValidObjectId } = require("../middleware/authMiddleware");
+// Siswa tidak menerima kunci jawaban (answers[].correct_answer_index, soal kuis yang di-populate)
+const { resultForViewer } = require("../utils/answerKey");
 const {
   getDecisionTreeRecommendation,
   calculateSkillScores,
 } = require("../services/decisionTreeService");
+
+// ─── Penilaian di server ──────────────────────────────────────────────────────
+// Satu-satunya masukan dari siswa adalah pilihan jawabannya. Kunci jawaban dibaca
+// dari dokumen kuis. Rumus skor, poin, dan nilai aspek sama dengan sebelumnya;
+// fungsi ini hanya menyatukan kode yang dulu ditulis dua kali (kuis & remedial).
+// null = soal tidak dijawab (mis. waktu habis) dan dinilai salah.
+const gradeSubmission = (quiz, selectedAnswers) => {
+  if (!Array.isArray(selectedAnswers)) {
+    return { error: "Format jawaban tidak valid" };
+  }
+
+  if (selectedAnswers.length !== quiz.questions.length) {
+    return { error: "Jumlah jawaban tidak sesuai dengan jumlah soal" };
+  }
+
+  const isValidChoice = (choice, question) =>
+    choice === null ||
+    (Number.isInteger(choice) && choice >= 0 && choice < question.options.length);
+
+  if (!selectedAnswers.every((choice, index) => isValidChoice(choice, quiz.questions[index]))) {
+    return { error: "Pilihan jawaban tidak valid" };
+  }
+
+  const answers = quiz.questions.map((question, index) => {
+    const selectedAnswerIndex = selectedAnswers[index];
+    const isCorrect = selectedAnswerIndex === question.correct_answer_index;
+
+    return {
+      question_index: index,
+      selected_answer_index: selectedAnswerIndex,
+      correct_answer_index: question.correct_answer_index,
+      is_correct: isCorrect,
+      skill_focus: question.skill_focus,
+    };
+  });
+
+  const totalCorrect = answers.filter((answer) => answer.is_correct).length;
+  const totalQuestions = quiz.questions.length;
+  const score = Math.round((totalCorrect / totalQuestions) * 100);
+  const earnedPoints = Math.round((score / 100) * quiz.total_points);
+
+  const skillScores = calculateSkillScores(answers);
+
+  return { answers, totalCorrect, totalQuestions, score, earnedPoints, skillScores };
+};
 
 const submitQuizResult = async (req, res) => {
   try {
@@ -17,33 +64,11 @@ const submitQuizResult = async (req, res) => {
       return errorResponse(res, 404, "Kuis tidak ditemukan", []);
     }
 
-    if (!Array.isArray(selected_answers)) {
-      return errorResponse(res, 400, "Format jawaban tidak valid", []);
+    const graded = gradeSubmission(quiz, selected_answers);
+    if (graded.error) {
+      return errorResponse(res, 400, graded.error, []);
     }
-
-    if (selected_answers.length !== quiz.questions.length) {
-      return errorResponse(res, 400, "Jumlah jawaban tidak sesuai dengan jumlah soal", []);
-    }
-
-    const answers = quiz.questions.map((question, index) => {
-      const selectedAnswerIndex = selected_answers[index];
-      const isCorrect = selectedAnswerIndex === question.correct_answer_index;
-
-      return {
-        question_index: index,
-        selected_answer_index: selectedAnswerIndex,
-        correct_answer_index: question.correct_answer_index,
-        is_correct: isCorrect,
-        skill_focus: question.skill_focus,
-      };
-    });
-
-    const totalCorrect = answers.filter((answer) => answer.is_correct).length;
-    const totalQuestions = quiz.questions.length;
-    const score = Math.round((totalCorrect / totalQuestions) * 100);
-    const earnedPoints = Math.round((score / 100) * quiz.total_points);
-
-    const skillScores = calculateSkillScores(answers);
+    const { answers, totalCorrect, totalQuestions, score, earnedPoints, skillScores } = graded;
 
     const recommendation = getDecisionTreeRecommendation({
       score,
@@ -56,7 +81,7 @@ const submitQuizResult = async (req, res) => {
     });
 
     const result = await QuizResult.create({
-      student: req.user ? req.user.id : req.body.student_id,
+      student: req.user.id, // dari token; siswa hanya mengirim quiz_id dan pilihan jawaban
       quiz: quiz._id,
       material: quiz.material._id,
       answers,
@@ -80,7 +105,7 @@ const submitQuizResult = async (req, res) => {
     ]);
 
     return successResponse(res, 201, "Hasil kuis berhasil disimpan", {
-      result,
+      result: resultForViewer(result, req.user),
     });
   } catch (error) {
     return errorResponse(res, 500, "Terjadi kesalahan server", [
@@ -117,7 +142,7 @@ const getStudentQuizResults = async (req, res) => {
       .sort({ createdAt: -1 });
 
     return successResponse(res, 200, "Hasil kuis siswa berhasil diambil", {
-      results,
+      results: results.map((result) => resultForViewer(result, req.user)),
     });
   } catch (error) {
     return errorResponse(res, 500, "Terjadi kesalahan server", [
@@ -141,7 +166,7 @@ const getLatestStudentRecommendation = async (req, res) => {
 
     return successResponse(res, 200, "Rekomendasi terbaru berhasil diambil", {
       recommendation: latestResult.recommendation,
-      latest_result: latestResult,
+      latest_result: resultForViewer(latestResult, req.user),
     });
   } catch (error) {
     return errorResponse(res, 500, "Terjadi kesalahan server", [
@@ -153,7 +178,7 @@ const getLatestStudentRecommendation = async (req, res) => {
 const submitRemedialResult = async (req, res) => {
   try {
     const { quiz_id, selected_answers, parent_result_id } = req.body;
-    const studentId = req.user ? req.user.id : req.body.student_id;
+    const studentId = req.user.id; // dari token, bukan dari body
 
     if (!parent_result_id) {
       return errorResponse(res, 400, "parent_result_id diperlukan untuk remedial", []);
@@ -195,32 +220,11 @@ const submitRemedialResult = async (req, res) => {
       return errorResponse(res, 404, "Kuis tidak ditemukan", []);
     }
 
-    if (!Array.isArray(selected_answers)) {
-      return errorResponse(res, 400, "Format jawaban tidak valid", []);
+    const graded = gradeSubmission(quiz, selected_answers);
+    if (graded.error) {
+      return errorResponse(res, 400, graded.error, []);
     }
-
-    if (selected_answers.length !== quiz.questions.length) {
-      return errorResponse(res, 400, "Jumlah jawaban tidak sesuai dengan jumlah soal", []);
-    }
-
-    const answers = quiz.questions.map((question, index) => {
-      const selectedAnswerIndex = selected_answers[index];
-      const isCorrect = selectedAnswerIndex === question.correct_answer_index;
-      return {
-        question_index: index,
-        selected_answer_index: selectedAnswerIndex,
-        correct_answer_index: question.correct_answer_index,
-        is_correct: isCorrect,
-        skill_focus: question.skill_focus,
-      };
-    });
-
-    const totalCorrect = answers.filter((a) => a.is_correct).length;
-    const totalQuestions = quiz.questions.length;
-    const score = Math.round((totalCorrect / totalQuestions) * 100);
-    const earnedPoints = Math.round((score / 100) * quiz.total_points);
-
-    const skillScores = calculateSkillScores(answers);
+    const { answers, totalCorrect, totalQuestions, score, earnedPoints, skillScores } = graded;
 
     const recommendation = getDecisionTreeRecommendation({
       score,
@@ -260,7 +264,9 @@ const submitRemedialResult = async (req, res) => {
       { path: "parent_result", select: "score recommendation createdAt" },
     ]);
 
-    return successResponse(res, 201, "Hasil remedial berhasil disimpan", { result });
+    return successResponse(res, 201, "Hasil remedial berhasil disimpan", {
+      result: resultForViewer(result, req.user),
+    });
   } catch (error) {
     return errorResponse(res, 500, "Terjadi kesalahan server", [error.message]);
   }
@@ -293,8 +299,8 @@ const getRemedialHistory = async (req, res) => {
       .sort({ remedial_attempt: 1 });
 
     return successResponse(res, 200, "Riwayat remedial berhasil diambil", {
-      original,
-      attempts,
+      original: resultForViewer(original, req.user),
+      attempts: attempts.map((attempt) => resultForViewer(attempt, req.user)),
       total_attempts: attempts.length,
     });
   } catch (error) {

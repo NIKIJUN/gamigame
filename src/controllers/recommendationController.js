@@ -3,6 +3,7 @@ const Material = require("../models/Material");
 const User = require("../models/User");
 const { successResponse, errorResponse } = require("../utils/response");
 const { canAccessStudent, isValidObjectId } = require("../middleware/authMiddleware");
+const { quizForViewer } = require("../utils/answerKey");
 const {
   getDecisionTreeStructure,
   getSkillThresholds,
@@ -147,7 +148,8 @@ const getStudentLearningPath = async (req, res) => {
           id: latestResult._id,
           score: latestResult.score,
           material: latestResult.material,
-          quiz: latestResult.quiz,
+          // populate hanya "title", tapi tetap disaring agar tidak bergantung pada select itu
+          quiz: quizForViewer(latestResult.quiz, req.user),
           is_remedial: latestResult.is_remedial,
           completed_at: latestResult.createdAt,
         },

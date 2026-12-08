@@ -301,21 +301,14 @@ const CATEGORY_LABELS = {
 const finishQuiz = async () => {
   clearInterval(timerInterval);
 
-  const totalCorrect = userAnswers.reduce((score, answer, index) => {
-    if (answer === questions[index].correctAnswer) {
-      return score + 1;
-    }
-
-    return score;
-  }, 0);
-
-  const scorePercent = Math.round((totalCorrect / questions.length) * 100);
-
-  finalScore.textContent = `${totalCorrect}/${questions.length}`;
-  finalScorePercent.textContent = `${scorePercent}%`;
-
+  // Skor tidak dihitung di browser: kunci jawaban tidak dikirim ke siswa.
+  // Semua angka di bawah berasal dari balasan server.
   try {
     const result = await submitQuizResult(currentQuiz._id, userAnswers);
+
+    finalScore.textContent = `${result.total_correct}/${result.total_questions}`;
+    finalScorePercent.textContent = `${result.score}%`;
+
     const recommendation = result.recommendation;
     const isHighAchiever = !!recommendation.is_high_achiever;
     const icon = isHighAchiever ? "bi-stars" : CATEGORY_ICONS[recommendation.type] || "bi-award-fill";
@@ -336,9 +329,11 @@ const finishQuiz = async () => {
     const previousPoints = Number(localStorage.getItem("gamigame_points") || 0);
     localStorage.setItem("gamigame_points", previousPoints + result.earned_points);
   } catch (error) {
+    finalScore.textContent = "-";
+    finalScorePercent.textContent = "-";
     earnedPoints.textContent = "+0 Poin";
     resultTitle.textContent = "Kuis Selesai";
-    resultMessage.textContent = `Skor kamu ${scorePercent}%, tapi hasil gagal disimpan ke server: ${error.message}`;
+    resultMessage.textContent = `Jawabanmu belum bisa dinilai karena gagal dikirim ke server: ${error.message}`;
     resultCategoryLabel.textContent = "-";
     resultIcon.className = "result-icon";
     resultCategory.className = "result-category";
@@ -378,7 +373,6 @@ async function loadQuizPlay(id) {
     questions = currentQuiz.questions.map((question) => ({
       question: question.question_text,
       options: question.options,
-      correctAnswer: question.correct_answer_index,
     }));
 
     currentQuestionIndex = 0;

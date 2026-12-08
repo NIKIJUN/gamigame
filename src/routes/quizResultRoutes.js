@@ -8,8 +8,14 @@ const {
   requireStudentAccess,
 } = require("../middleware/authMiddleware");
 
-router.post("/", authenticate, quizResultController.submitQuizResult);
-router.post("/remedial", authenticate, quizResultController.submitRemedialResult);
+// Hanya siswa yang mengerjakan kuis; skor dihitung server dari pilihan jawaban
+router.post("/", authenticate, requireRole("student"), quizResultController.submitQuizResult);
+router.post(
+  "/remedial",
+  authenticate,
+  requireRole("student"),
+  quizResultController.submitRemedialResult
+);
 
 // Semua hasil semua siswa: hanya guru dan kepala sekolah
 router.get(

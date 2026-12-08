@@ -7,9 +7,10 @@ const answerSchema = new mongoose.Schema(
       required: true,
     },
 
+    // null = soal tidak dijawab (mis. waktu habis); dinilai salah
     selected_answer_index: {
       type: Number,
-      required: true,
+      default: null,
     },
 
     correct_answer_index: {

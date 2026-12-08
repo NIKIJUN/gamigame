@@ -39,6 +39,14 @@ const authenticate = async (req, res, next) => {
   }
 };
 
+// Untuk rute publik yang isinya berbeda menurut peran (mis. kunci jawaban kuis).
+// Tanpa header Authorization: lanjut sebagai tamu (req.user tidak ada).
+// Dengan header: token wajib sah, sama seperti authenticate.
+const optionalAuthenticate = (req, res, next) => {
+  if (!req.headers.authorization) return next();
+  return authenticate(req, res, next);
+};
+
 const requireRole = (...roles) => (req, res, next) => {
   if (!req.user || !roles.includes(req.user.role)) {
     return errorResponse(res, 403, "Akses ditolak untuk role ini", []);
@@ -76,6 +84,7 @@ const requireStudentAccess = (req, res, next) => {
 
 module.exports = {
   authenticate,
+  optionalAuthenticate,
   requireRole,
   requireStudentAccess,
   canAccessStudent,
