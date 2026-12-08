@@ -1,6 +1,7 @@
 const Quiz = require("../models/Quiz");
 const QuizResult = require("../models/QuizResult");
 const { successResponse, errorResponse } = require("../utils/response");
+const { canAccessStudent, isValidObjectId } = require("../middleware/authMiddleware");
 const {
   getDecisionTreeRecommendation,
   calculateSkillScores,
@@ -269,9 +270,18 @@ const getRemedialHistory = async (req, res) => {
   try {
     const { originalResultId } = req.params;
 
+    if (!isValidObjectId(originalResultId)) {
+      return errorResponse(res, 400, "ID hasil kuis tidak valid", []);
+    }
+
     const original = await QuizResult.findById(originalResultId);
     if (!original) {
       return errorResponse(res, 404, "Hasil kuis tidak ditemukan", []);
+    }
+
+    // Siswa hanya boleh membaca hasil miliknya sendiri
+    if (!canAccessStudent(req.user, original.student)) {
+      return errorResponse(res, 403, "Akses tidak diizinkan", []);
     }
 
     const attempts = await QuizResult.find({

@@ -29,6 +29,8 @@ const authenticate = async (req, res, next) => {
       role: user.role,
       username: user.username,
       email: user.email,
+      // Kelas hanya dimiliki siswa; peran lain tidak membawa field ini.
+      ...(user.role === "student" && { class: user.class }),
     };
 
     next();
@@ -45,7 +47,37 @@ const requireRole = (...roles) => (req, res, next) => {
   next();
 };
 
+// Untuk rute baca data milik satu siswa (/:studentId). Pasang setelah authenticate.
+// - ID bukan ObjectId 24 karakter hex -> 400
+// - siswa hanya boleh membaca datanya sendiri -> 403 kalau bukan
+// - guru dan kepala sekolah boleh membaca siswa mana pun
+const OBJECT_ID_PATTERN = /^[0-9a-fA-F]{24}$/;
+
+const isValidObjectId = (value) => OBJECT_ID_PATTERN.test(String(value));
+
+// Satu-satunya aturan akses data siswa. Dipakai requireStudentAccess dan
+// controller yang mencari pemilik data dulu (mis. lewat ID hasil kuis).
+const canAccessStudent = (user, studentId) =>
+  user.role !== "student" || String(user.id) === String(studentId);
+
+const requireStudentAccess = (req, res, next) => {
+  const { studentId } = req.params;
+
+  if (!isValidObjectId(studentId)) {
+    return errorResponse(res, 400, "ID siswa tidak valid", []);
+  }
+
+  if (!canAccessStudent(req.user, studentId)) {
+    return errorResponse(res, 403, "Akses tidak diizinkan", []);
+  }
+
+  next();
+};
+
 module.exports = {
   authenticate,
   requireRole,
+  requireStudentAccess,
+  canAccessStudent,
+  isValidObjectId,
 };

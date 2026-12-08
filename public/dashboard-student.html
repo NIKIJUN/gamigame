@@ -9,11 +9,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-  />
-
-  <link
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
     rel="stylesheet"
   />
@@ -23,323 +18,167 @@
 </head>
 <body>
   <div class="dashboard-wrapper">
+
+    <!-- Sidebar (desktop) -->
     <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-icon">
-          <i class="bi bi-controller"></i>
-        </div>
-        <span>Gami<span>game</span></span>
-      </div>
+      <a href="/dashboard-student" class="merek sidebar-merek">
+        <span class="logo-tanda">G</span>
+        <span class="merek-nama">GamiGame</span>
+      </a>
 
-      <div class="role-badge">
-        <i class="bi bi-mortarboard-fill"></i>
-        <span>Siswa</span>
-      </div>
-
-      <nav class="sidebar-menu">
-        <a href="/dashboard-student" class="menu-item active" data-tooltip="Beranda">
-          <i class="bi bi-house-door-fill"></i>
+      <nav class="sidebar-menu" aria-label="Menu utama">
+        <a href="/dashboard-student" class="menu-item active" aria-current="page">
+          <i class="bi bi-house" aria-hidden="true"></i>
           <span>Beranda</span>
         </a>
-
-        <a href="/material" class="menu-item" data-tooltip="Materi English">
-          <i class="bi bi-book-fill"></i>
-          <span>Materi English</span>
+        <a href="/material" class="menu-item">
+          <i class="bi bi-book" aria-hidden="true"></i>
+          <span>Materi</span>
         </a>
-
-        <a href="/quiz" class="menu-item" data-tooltip="Kuis English">
-          <i class="bi bi-journal-check"></i>
-          <span>Kuis English</span>
-        </a>
-
-        <a href="/dashboard-flashcard" class="menu-item" data-tooltip="Latihan Kosakata">
-          <i class="bi bi-collection"></i>
+        <a href="/dashboard-flashcard" class="menu-item">
+          <i class="bi bi-copy" aria-hidden="true"></i>
           <span>Latihan Kosakata</span>
         </a>
-
-        <a href="/lencana" class="menu-item" data-tooltip="Lencana">
-          <i class="bi bi-award-fill"></i>
-          <span>Lencana</span>
-        </a>
-
-        <a href="/profil" class="menu-item" data-tooltip="Profil">
-          <i class="bi bi-person-fill"></i>
-          <span>Profil</span>
+        <a href="#" class="menu-item">
+          <i class="bi bi-clock" aria-hidden="true"></i>
+          <span>Riwayat Belajar</span>
         </a>
       </nav>
 
-      <div class="sidebar-card">
-        <h6>Belajar English Lebih Seru!</h6>
-        <p>Kumpulkan poin, naik level, buka lencana, dan ikuti rekomendasi belajar dari sistem.</p>
-        <div class="rocket">
-          <i class="bi bi-rocket-takeoff-fill"></i>
+      <div class="kartu-pengguna">
+        <div class="avatar" id="studentInitials" aria-hidden="true"></div>
+        <div class="kartu-pengguna-teks">
+          <strong id="studentNameTop"></strong>
+          <span class="teks-kecil" id="studentRole">Siswa</span>
         </div>
+        <button type="button" class="tombol-keluar" aria-label="Keluar">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+        </button>
       </div>
     </aside>
 
+    <!-- Bilah atas (mobile) -->
+    <header class="bilah-atas">
+      <a href="/dashboard-student" class="merek sidebar-merek">
+        <span class="logo-tanda">G</span>
+        <span class="merek-nama">GamiGame</span>
+      </a>
+      <button type="button" class="tombol-keluar" aria-label="Keluar">
+        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+      </button>
+    </header>
+
     <main class="main-content">
-      <header class="topbar">
-        <button class="btn menu-button" id="toggleSidebar">
-          <i class="bi bi-list"></i>
-        </button>
-
-        <div class="topbar-right">
-          <div class="points-pill">
-            <i class="bi bi-star-fill"></i>
-            <span id="topPoints">1.250</span>
-          </div>
-
-          <div class="notification" id="notificationToggle">
-            <button type="button" class="notification-bell" id="notificationBell">
-              <i class="bi bi-bell"></i>
-              <span id="notificationCount" class="hidden"></span>
-            </button>
-
-            <div class="notification-panel" id="notificationPanel">
-              <div class="notification-panel-header">
-                <h6>Notifikasi</h6>
-                <button type="button" id="notificationMarkRead">Tandai semua dibaca</button>
-              </div>
-              <div class="notification-list" id="notificationList">
-                <p class="notification-empty">Memuat notifikasi...</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="profile">
-            <div class="avatar">F</div>
-            <div>
-              <strong id="studentNameTop">Fahmira</strong>
-              <small>Siswa</small>
-            </div>
-          </div>
-
-          <button class="btn logout-btn" id="logoutButton">
-            <i class="bi bi-box-arrow-right"></i>
-          </button>
-        </div>
+      <header class="sapaan">
+        <h1 class="judul-halaman">Halo, <span id="studentName"></span></h1>
+        <p class="teks-sekunder" id="subjudul">
+          <span class="sapaan-tanggal" id="tanggalHariIni"></span><span id="subjudulTeks"></span>
+        </p>
       </header>
 
-      <section class="welcome-section">
-        <div>
-          <h1>Halo, <span id="studentName">Fahmira</span>! 👋</h1>
-          <p>Siap meningkatkan kemampuan Bahasa Inggris hari ini?</p>
-        </div>
+      <p class="alert-box danger" id="pesanGagal" role="alert" hidden></p>
 
-        <div class="hero-illustration">
-          <i class="bi bi-translate"></i>
-        </div>
-      </section>
-
-      <section class="summary-grid">
-        <div class="summary-card purple">
-          <div class="summary-icon">
-            <i class="bi bi-gem"></i>
+      <!-- Baris 1 -->
+      <div class="kisi kisi-atas" id="barisAtas" hidden>
+        <section class="kartu kartu-nilai" aria-labelledby="judulNilai">
+          <div class="kartu-kepala">
+            <h2 class="teks-kecil" id="judulNilai">Nilai kuis terakhir</h2>
+            <span class="chip" id="chipZona"></span>
           </div>
-          <div>
-            <p>Poin Total</p>
-            <h3 id="totalPoints">1.250</h3>
-            <small>Terus kumpulkan poin belajar!</small>
+          <p class="nilai-angka">
+            <span class="judul-halaman" id="nilaiKuis"></span>
+            <span class="teks-sekunder">/ 100</span>
+          </p>
+          <p class="teks-tebal" id="namaKuis"></p>
+          <div class="nilai-keterangan">
+            <p class="teks-kecil" id="ringkasanKuis"></p>
+            <p class="teks-kecil teks-selisih" id="selisihKuis" hidden>
+              <i class="bi" aria-hidden="true"></i>
+              <span></span>
+            </p>
           </div>
-        </div>
+        </section>
 
-        <div class="summary-card green">
-          <div class="summary-icon">
-            <i class="bi bi-shield-fill-check"></i>
+        <section class="kartu kartu-rekomendasi" aria-labelledby="judulRekomendasi">
+          <p class="teks-kecil teks-utama">Rekomendasi untukmu</p>
+          <h2 class="judul-bagian" id="judulRekomendasi"></h2>
+          <p class="teks-sekunder" id="pesanRekomendasi"></p>
+          <a href="/material" class="tombol-utama" id="tombolRekomendasi" hidden></a>
+          <p class="teks-kecil catatan-ikon">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            Kuis boleh dikerjakan ulang kapan saja.
+          </p>
+        </section>
+      </div>
+
+      <!-- Baris 2 -->
+      <div class="kisi kisi-bawah">
+        <section class="kartu kartu-aspek" id="kartuAspek" aria-labelledby="judulAspek" hidden>
+          <h2 class="judul-bagian" id="judulAspek">Nilai per aspek keterampilan</h2>
+          <ul class="daftar-aspek" id="daftarAspek"></ul>
+          <p class="teks-kecil" id="catatanAspek"></p>
+        </section>
+
+        <!-- Keadaan kosong: siswa belum pernah mengerjakan kuis -->
+        <section class="kartu kartu-kosong" id="kartuKosong" hidden>
+          <div class="keadaan-kosong">
+            <span class="lingkaran-ikon"><i class="bi bi-book" aria-hidden="true"></i></span>
+            <p>Kamu belum mengerjakan kuis. Mulai dari materi pertama, nilai dan rekomendasimu akan tampil di sini.</p>
+            <a href="/material" class="tombol-utama">Lihat Materi</a>
           </div>
-          <div>
-            <p>Level English</p>
-            <h3 id="currentLevel">7</h3>
-            <small>Level: Intermediate Learner</small>
-          </div>
-        </div>
+        </section>
 
-        <div class="summary-card blue">
-          <div class="d-flex justify-content-between align-items-start">
-            <div>
-              <p>Progress ke Level 8</p>
-              <h3 id="levelProgressText">78%</h3>
-            </div>
-
-            <div class="summary-icon small-icon">
-              <i class="bi bi-bullseye"></i>
-            </div>
-          </div>
-
-          <div class="progress mt-2">
-            <div
-              class="progress-bar"
-              id="levelProgressBar"
-              style="width: 78%"
-            ></div>
-          </div>
-
-          <small>820 / 1.050 poin lagi</small>
-        </div>
-
-        <div class="summary-card orange">
-          <div class="summary-icon">
-            <i class="bi bi-fire"></i>
-          </div>
-          <div>
-            <p>Streak Belajar</p>
-            <h3 id="streakDays">12 hari</h3>
-            <small>Konsisten belajar English! 🔥</small>
-          </div>
-        </div>
-      </section>
-
-      <div class="content-grid">
-        <div class="left-content">
-          <section class="card-section">
-            <div class="section-header">
-              <h5>
-                <i class="bi bi-award-fill text-primary"></i>
-                Lencana & Notifikasi Terbaru
-              </h5>
-              <a href="#">Lihat semua</a>
-            </div>
-
-            <div class="badge-list">
-              <div class="badge-item">
-                <div class="badge-icon purple-badge">
-                  <i class="bi bi-chat-dots-fill"></i>
-                </div>
-                <div>
-                  <small>Lencana Baru</small>
-                  <h6>Vocabulary Master</h6>
-                  <p>Kamu berhasil menjawab 25 soal vocabulary dengan benar.</p>
-                  <span>2 jam yang lalu</span>
-                </div>
-              </div>
-
-              <div class="badge-item">
-                <div class="badge-icon green-badge">
-                  <i class="bi bi-arrow-up-circle-fill"></i>
-                </div>
-                <div>
-                  <small>Naik Level!</small>
-                  <h6>Intermediate Learner</h6>
-                  <p>Selamat! Kamu telah mencapai Level 7.</p>
-                  <span>1 hari yang lalu</span>
-                </div>
-              </div>
-
-              <div class="badge-item">
-                <div class="badge-icon blue-badge">
-                  <i class="bi bi-check2-square"></i>
-                </div>
-                <div>
-                  <small>Misi Harian Selesai</small>
-                  <h6>Grammar Practice</h6>
-                  <p>Kamu menyelesaikan latihan Simple Present Tense hari ini.</p>
-                  <span>1 hari yang lalu</span>
-                </div>
+        <div class="kolom-samping">
+          <section class="kartu kartu-kosakata" aria-labelledby="judulKosakata">
+            <div class="kosakata-kepala">
+              <span class="kotak-ikon"><i class="bi bi-copy" aria-hidden="true"></i></span>
+              <div>
+                <h2 class="judul-bagian" id="judulKosakata">Latihan kosakata</h2>
+                <p class="teks-sekunder" id="kosakataTerjadwal"></p>
               </div>
             </div>
+
+            <ul class="daftar-kotak" id="daftarKotak" hidden></ul>
+
+            <a href="/dashboard-flashcard" class="tombol-sekunder">Mulai</a>
           </section>
 
-          <section class="card-section">
-            <div class="section-header">
-              <h5>
-                <i class="bi bi-lightning-charge-fill text-warning"></i>
-                Materi & Kuis Terbaru
-              </h5>
+          <section class="kartu kartu-lencana" id="kartuLencana" aria-labelledby="judulLencana" hidden>
+            <div class="kartu-kepala">
+              <h2 class="judul-bagian" id="judulLencana">Lencana Prestasi</h2>
+              <span class="teks-kecil" id="jumlahLencana"></span>
             </div>
 
-            <div class="quick-grid" id="quickAccessGrid">
-              <p class="text-muted mb-0">Memuat materi & kuis terbaru...</p>
-            </div>
-          </section>
+            <ul class="daftar-lencana" id="daftarLencana"></ul>
 
-          <section class="bottom-grid">
-            <div class="card-section">
-              <div class="section-header">
-                <h5>
-                  <i class="bi bi-bar-chart-fill text-primary"></i>
-                  Aktivitas Belajar Mingguan
-                </h5>
-
-                <select class="form-select form-select-sm week-select">
-                  <option>Minggu Ini</option>
-                  <option>Minggu Lalu</option>
-                </select>
-              </div>
-
-              <div class="chart-bars">
-                <div class="bar-item">
-                  <span>60</span>
-                  <div class="bar" style="height: 60px"></div>
-                  <small>Sen</small>
-                </div>
-
-                <div class="bar-item">
-                  <span>80</span>
-                  <div class="bar" style="height: 80px"></div>
-                  <small>Sel</small>
-                </div>
-
-                <div class="bar-item">
-                  <span>100</span>
-                  <div class="bar" style="height: 100px"></div>
-                  <small>Rab</small>
-                </div>
-
-                <div class="bar-item">
-                  <span>90</span>
-                  <div class="bar" style="height: 90px"></div>
-                  <small>Kam</small>
-                </div>
-
-                <div class="bar-item">
-                  <span>70</span>
-                  <div class="bar" style="height: 70px"></div>
-                  <small>Jum</small>
-                </div>
-
-                <div class="bar-item">
-                  <span>40</span>
-                  <div class="bar" style="height: 40px"></div>
-                  <small>Sab</small>
-                </div>
-
-                <div class="bar-item">
-                  <span>30</span>
-                  <div class="bar" style="height: 30px"></div>
-                  <small>Min</small>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-section progress-section">
-              <h5>Penyelesaian Materi English</h5>
-
-              <div class="progress-content">
-                <div class="circle-progress">
-                  <div class="circle-inner">
-                    <strong>65%</strong>
-                    <small>Materi Selesai</small>
-                  </div>
-                </div>
-
-                <div>
-                  <h5 class="text-success">65% selesai</h5>
-                  <p>13 dari 20 materi English</p>
-                  <small>Vocabulary, grammar, reading, dan speaking practice.</small>
-                  <br />
-
-                  <a href="/material" class="btn btn-outline-success btn-sm mt-3">
-                    Lihat Materi
-                  </a>
-                </div>
-              </div>
-            </div>
+            <p class="teks-kecil" id="aturanLencana"></p>
           </section>
         </div>
       </div>
     </main>
+
+    <!-- Navigasi bawah (mobile) -->
+    <nav class="navigasi-bawah" aria-label="Menu utama">
+      <a href="/dashboard-student" class="navigasi-item active" aria-current="page">
+        <i class="bi bi-house" aria-hidden="true"></i>
+        <span>Beranda</span>
+      </a>
+      <a href="/material" class="navigasi-item">
+        <i class="bi bi-book" aria-hidden="true"></i>
+        <span>Materi</span>
+      </a>
+      <a href="/dashboard-flashcard" class="navigasi-item">
+        <i class="bi bi-copy" aria-hidden="true"></i>
+        <span>Kosakata</span>
+      </a>
+      <a href="#" class="navigasi-item">
+        <i class="bi bi-clock" aria-hidden="true"></i>
+        <span>Riwayat</span>
+      </a>
+    </nav>
   </div>
 
+  <script src="/js/session.js"></script>
   <script src="/js/dashboard-student.js"></script>
 </body>
 </html>

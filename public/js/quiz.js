@@ -53,6 +53,9 @@ overlay.addEventListener("click", closeSidebar);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
 window.addEventListener("resize", () => { if (!isMobile()) { overlay.classList.remove("visible"); openSidebar(); } });
 
+// Halaman ini butuh login; tanpa token langsung diarahkan ke /login
+requireSessionToken();
+
 const savedUser = localStorage.getItem("gamigame_user");
 
 let student = {
@@ -107,6 +110,8 @@ async function submitQuizResult(quizId, selectedAnswers) {
     },
     body: JSON.stringify({ quiz_id: quizId, selected_answers: selectedAnswers }),
   });
+
+  handleUnauthorized(response);
 
   const result = await response.json().catch(() => ({}));
 

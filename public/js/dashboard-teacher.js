@@ -54,6 +54,9 @@ window.addEventListener("resize", () => {
   if (!isMobile()) { overlay.classList.remove("visible"); openSidebar(); }
 });
 
+// Halaman ini butuh login; tanpa token langsung diarahkan ke /login
+requireSessionToken();
+
 const savedUser = localStorage.getItem("gamigame_user");
 
 let teacher = {
@@ -99,6 +102,7 @@ async function apiFetch(path, options = {}) {
   }
 
   const response = await fetch(path, { ...options, headers });
+  handleUnauthorized(response);
   const result = await response.json().catch(() => ({}));
 
   if (!response.ok || result.success === false) {

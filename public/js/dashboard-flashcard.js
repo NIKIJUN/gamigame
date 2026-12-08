@@ -40,6 +40,7 @@ window.addEventListener("resize", () => {
 });
 
 // ─── Data user ────────────────────────────────────────────────────────────────
+const sessionToken = requireSessionToken();
 const savedUser = localStorage.getItem("gamigame_user");
 let student = { full_name: "NIKI", username: "NIKI", role: "student" };
 
@@ -70,7 +71,10 @@ function escapeHtml(value) {
 }
 
 async function apiGet(path) {
-  const response = await fetch(path);
+  // Endpoint data siswa (mis. vocab-review) wajib membawa token
+  const headers = { Authorization: `Bearer ${sessionToken}` };
+  const response = await fetch(path, { headers });
+  handleUnauthorized(response);
   const result = await response.json().catch(() => ({}));
 
   if (!response.ok || result.success === false) {
@@ -83,9 +87,13 @@ async function apiGet(path) {
 async function apiPost(path, body) {
   const response = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${sessionToken}`,
+    },
     body: JSON.stringify(body),
   });
+  handleUnauthorized(response);
   const result = await response.json().catch(() => ({}));
 
   if (!response.ok || result.success === false) {
@@ -232,8 +240,8 @@ async function submitAnswer(vocabItemId, isCorrect) {
   if (knowBtn) knowBtn.disabled = true;
 
   try {
+    // Pemilik progres diambil server dari token
     await apiPost("/api/vocab-progress/answer", {
-      student_id: student.id,
       vocab_item_id: vocabItemId,
       is_correct: isCorrect,
     });
@@ -251,8 +259,10 @@ async function submitAnswer(vocabItemId, isCorrect) {
 }
 
 async function loadFlashcardSession() {
+  // Tanpa token atau data pengguna, sesi tidak lengkap: kembali ke /login
+  if (!sessionToken) return;
   if (!student.id) {
-    renderErrorState("Sesi login tidak ditemukan. Silakan login ulang.");
+    redirectToLogin();
     return;
   }
 

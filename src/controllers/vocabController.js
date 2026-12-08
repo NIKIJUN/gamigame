@@ -1,7 +1,9 @@
+const mongoose = require("mongoose");
 const VocabItem = require("../models/VocabItem");
 const VocabProgress = require("../models/VocabProgress");
 const Material = require("../models/Material");
 const { successResponse, errorResponse } = require("../utils/response");
+const { isValidObjectId } = require("../middleware/authMiddleware");
 
 const BOX_INTERVAL_DAYS = { 1: 1, 2: 3, 3: 7 };
 
@@ -128,12 +130,55 @@ const getVocabReview = async (req, res) => {
   }
 };
 
+// GET /api/students/:studentId/vocab-boxes
+// Jumlah kata siswa di tiap kotak Leitner (1, 2, 3). Kata yang sudah
+// dinonaktifkan guru tidak dihitung, sama seperti di getVocabReview.
+const getVocabBoxCounts = async (req, res) => {
+  try {
+    // Validasi ID dan hak akses sudah ditangani requireStudentAccess di rute
+    const { studentId } = req.params;
+
+    const grouped = await VocabProgress.aggregate([
+      { $match: { student_id: new mongoose.Types.ObjectId(studentId) } },
+      {
+        $lookup: {
+          from: VocabItem.collection.name,
+          localField: "vocab_item_id",
+          foreignField: "_id",
+          as: "vocab_item",
+        },
+      },
+      { $match: { "vocab_item.is_active": true } },
+      { $group: { _id: "$box", count: { $sum: 1 } } },
+    ]);
+
+    const countByBox = Object.fromEntries(grouped.map(({ _id, count }) => [_id, count]));
+    const boxes = [1, 2, 3].map((box) => ({ box, count: countByBox[box] || 0 }));
+
+    return successResponse(res, 200, "Jumlah kata per kotak berhasil diambil", {
+      boxes,
+      total: boxes.reduce((sum, { count }) => sum + count, 0),
+    });
+  } catch (error) {
+    return errorResponse(res, 500, "Terjadi kesalahan server", [
+      error.message,
+    ]);
+  }
+};
+
 const submitVocabAnswer = async (req, res) => {
   try {
-    const { student_id, vocab_item_id, is_correct } = req.body;
+    // Pemilik progres selalu pengguna yang login; student_id di body diabaikan
+    // supaya siswa tidak bisa menulis progres siswa lain.
+    const student_id = req.user.id;
+    const { vocab_item_id, is_correct } = req.body;
 
-    if (!student_id || !vocab_item_id || typeof is_correct !== "boolean") {
+    if (!vocab_item_id || typeof is_correct !== "boolean") {
       return errorResponse(res, 400, "Data jawaban tidak lengkap", []);
+    }
+
+    if (!isValidObjectId(vocab_item_id)) {
+      return errorResponse(res, 400, "ID kosakata tidak valid", []);
     }
 
     let progress = await VocabProgress.findOne({ student_id, vocab_item_id });
@@ -185,5 +230,6 @@ module.exports = {
   createVocabItem,
   deleteVocabItem,
   getVocabReview,
+  getVocabBoxCounts,
   submitVocabAnswer,
 };

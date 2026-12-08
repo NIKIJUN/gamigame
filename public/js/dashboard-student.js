@@ -1,78 +1,44 @@
-// ─── Sidebar Toggle ──────────────────────────────────────────────────────────
-const toggleBtn = document.getElementById("toggleSidebar");
-const wrapper   = document.querySelector(".dashboard-wrapper");
-
-const overlay = document.createElement("div");
-overlay.className = "sidebar-overlay";
-document.body.appendChild(overlay);
-
-const isMobile = () => window.innerWidth <= 900;
-
-const openSidebar = () => {
-  wrapper.classList.add("sidebar-open");
-  toggleBtn.querySelector("i").className = "bi bi-x-lg";
-  if (isMobile()) overlay.classList.add("visible");
-};
-
-const closeSidebar = () => {
-  wrapper.classList.remove("sidebar-open");
-  toggleBtn.querySelector("i").className = "bi bi-list";
-  overlay.classList.remove("visible");
-};
-
-// State awal: desktop buka, mobile tutup
-isMobile() ? closeSidebar() : openSidebar();
-
-toggleBtn.addEventListener("click", () => {
-  wrapper.classList.contains("sidebar-open") ? closeSidebar() : openSidebar();
-});
-
-overlay.addEventListener("click", closeSidebar);
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeSidebar();
-});
-
-window.addEventListener("resize", () => {
-  if (!isMobile()) {
-    overlay.classList.remove("visible");
-    openSidebar();
-  }
-});
-
 // ─── Data user ────────────────────────────────────────────────────────────────
 const savedUser = localStorage.getItem("gamigame_user");
-let student = { full_name: "NIKI", username: "NIKI", role: "student" };
+const token     = requireSessionToken();
+let student = {};
 
 if (savedUser) {
-  try { student = JSON.parse(savedUser); } catch (e) {}
+  try { student = JSON.parse(savedUser) || {}; } catch (e) {}
 }
 
-const displayName = student.full_name || student.username || "Siswa";
-document.getElementById("studentName").textContent    = displayName;
-document.getElementById("studentNameTop").textContent = displayName;
-document.querySelector(".avatar").textContent         = displayName.charAt(0).toUpperCase();
+const displayName = (student.full_name || student.username || "").trim() || "Siswa";
+const nameParts   = displayName.split(/\s+/);
+const firstName   = nameParts[0];
+const initials    = nameParts.length > 1
+  ? nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)
+  : nameParts[0].charAt(0);
 
-// ─── Logout ───────────────────────────────────────────────────────────────────
-document.getElementById("logoutButton").addEventListener("click", () => {
-  localStorage.removeItem("gamigame_token");
-  localStorage.removeItem("gamigame_user");
-  window.location.href = "/login";
+document.getElementById("studentName").textContent     = firstName;
+document.getElementById("studentNameTop").textContent  = displayName;
+document.getElementById("studentInitials").textContent = initials.toUpperCase();
+// Kelas hanya ditampilkan kalau datanya ada; tidak ada nilai pengganti.
+function renderRole(studentClass) {
+  document.getElementById("studentRole").textContent = studentClass ? `Siswa · ${studentClass}` : "Siswa";
+}
+renderRole(student.class);
+
+// ─── Logout (sidebar desktop & bilah atas mobile) ─────────────────────────────
+document.querySelectorAll(".tombol-keluar").forEach((button) => {
+  button.addEventListener("click", () => {
+    localStorage.removeItem("gamigame_token");
+    localStorage.removeItem("gamigame_user");
+    window.location.href = "/login";
+  });
 });
 
-// ─── Materi & Kuis Terbaru ──────────────────────────────────────────────────────
-function escapeHtml(value) {
-  if (value === null || value === undefined) return "";
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+// ─── Pembantu ─────────────────────────────────────────────────────────────────
+const $ = (id) => document.getElementById(id);
 
 async function apiGet(path) {
-  const response = await fetch(path);
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  const response = await fetch(path, { headers });
+  handleUnauthorized(response);
   const result = await response.json().catch(() => ({}));
 
   if (!response.ok || result.success === false) {
@@ -82,225 +48,321 @@ async function apiGet(path) {
   return result.data || {};
 }
 
-const QUICK_CARD_VARIANTS = [
-  { cardClass: "purple-card", btnClass: "btn-primary" },
-  { cardClass: "green-card", btnClass: "btn-success" },
-  { cardClass: "blue-card", btnClass: "btn-info text-white" },
-  { cardClass: "orange-card", btnClass: "btn-warning text-white" },
-];
-
-function renderQuickCard(item, index) {
-  const variant = QUICK_CARD_VARIANTS[index % QUICK_CARD_VARIANTS.length];
-  const isQuiz = item.type === "quiz";
-  const icon = isQuiz ? "bi-journal-check" : "bi-book-fill";
-  const label = isQuiz ? "Kuis Baru" : "Materi Baru";
-  const link = isQuiz ? `/quiz?id=${item._id}` : `/material?id=${item._id}`;
-  const buttonText = isQuiz ? "Kerjakan" : "Baca";
-
-  return `
-    <div class="quick-card ${variant.cardClass}">
-      <i class="bi ${icon}"></i>
-      <h6>${escapeHtml(item.title)}</h6>
-      <p>${escapeHtml(label)}</p>
-      <a href="${link}" class="btn btn-sm ${variant.btnClass}">${buttonText}</a>
-    </div>
-  `;
+function createEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined && text !== null) el.textContent = text;
+  return el;
 }
 
-async function fetchLatestContent() {
-  const [materialsData, quizzesData] = await Promise.all([
-    apiGet("/api/materials?is_active=true"),
-    apiGet("/api/quizzes?is_active=true"),
-  ]);
+const idOf = (value) => (value && typeof value === "object" ? String(value._id) : String(value));
 
-  const materials = (materialsData.materials || []).map((material) => ({ ...material, type: "material" }));
-  const quizzes = (quizzesData.quizzes || []).map((quiz) => ({ ...quiz, type: "quiz" }));
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-  return [...materials, ...quizzes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+function showError(message) {
+  const box = $("pesanGagal");
+  box.textContent = message;
+  box.hidden = false;
 }
 
-async function loadQuickAccess() {
-  const quickAccessGrid = document.getElementById("quickAccessGrid");
+// ─── Sapaan ───────────────────────────────────────────────────────────────────
+function renderGreeting(hasResults) {
+  const today = new Date().toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
-  try {
-    const latest = (await fetchLatestContent()).slice(0, 4);
-
-    if (!latest.length) {
-      quickAccessGrid.innerHTML = `<p class="text-muted mb-0">Belum ada materi atau kuis yang tersedia.</p>`;
-      return;
-    }
-
-    quickAccessGrid.innerHTML = latest.map(renderQuickCard).join("");
-  } catch (error) {
-    quickAccessGrid.innerHTML = `<p class="text-danger mb-0">Gagal memuat materi & kuis: ${escapeHtml(error.message)}</p>`;
+  if (hasResults) {
+    $("tanggalHariIni").textContent = `${today} · `;
+    $("subjudulTeks").textContent = "Ini posisi belajarmu hari ini.";
+  } else {
+    $("tanggalHariIni").textContent = "";
+    $("subjudulTeks").textContent = "Selamat datang di GamiGame. Kemajuan belajarmu akan muncul di sini.";
   }
 }
 
-loadQuickAccess();
+// ─── Ambang batas dari decision tree server ───────────────────────────────────
+// Zona ditentukan dari nilai kuis memakai scoreRange di pohon keputusan.
+function findZone(tree, score) {
+  const zoneNode = (tree.children || []).find(
+    (node) => score >= node.scoreRange[0] && score <= node.scoreRange[1]
+  );
+  if (!zoneNode) return null;
 
-// ─── Notifikasi ───────────────────────────────────────────────────────────────
-const notificationToggle = document.getElementById("notificationToggle");
-const notificationBell = document.getElementById("notificationBell");
-const notificationPanel = document.getElementById("notificationPanel");
-const notificationList = document.getElementById("notificationList");
-const notificationCount = document.getElementById("notificationCount");
-const notificationMarkRead = document.getElementById("notificationMarkRead");
-
-const NOTIF_SEEN_KEY = `gamigame_notif_seen_${student.id || student.username || "guest"}`;
-
-const NOTIF_META = {
-  material: { icon: "bi-book-fill", className: "blue-badge" },
-  quiz: { icon: "bi-journal-check", className: "purple-badge" },
-  result: { icon: "bi-check2-square", className: "green-badge" },
-};
-
-function timeAgo(dateValue) {
-  const date = new Date(dateValue);
-  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
-
-  if (seconds < 60) return "Baru saja";
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes} menit yang lalu`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} jam yang lalu`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days} hari yang lalu`;
-  const weeks = Math.floor(days / 7);
-  if (weeks < 4) return `${weeks} minggu yang lalu`;
-  return date.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+  return {
+    id: zoneNode.id,                       // "zone_remedial" | "zone_practice"
+    label: zoneNode.label,                 // "Zona Remedial" | "Zona Latihan"
+    skillThreshold: zoneNode.skillThreshold,
+    // Urutan prioritas aspek sama dengan urutan cabang di pohon
+    skillOrder: zoneNode.children.map((child) => child.skillKey).filter(Boolean),
+  };
 }
 
-function buildContentNotifications(latestContent) {
-  return latestContent.slice(0, 5).map((item) => {
-    const isQuiz = item.type === "quiz";
-    return {
-      type: item.type,
-      title: isQuiz ? `Kuis baru: ${item.title}` : `Materi baru: ${item.title}`,
-      message: isQuiz ? "Kuis baru siap untuk dikerjakan." : "Materi baru siap untuk dipelajari.",
-      date: item.createdAt,
-      link: isQuiz ? `/quiz?id=${item._id}` : `/material?id=${item._id}`,
-    };
-  });
+// ─── Kartu: Nilai kuis terakhir ───────────────────────────────────────────────
+function findFirstAttempt(latest, results) {
+  // Hasil remedial menunjuk ke hasil kuis aslinya
+  if (latest.is_remedial && latest.parent_result) {
+    return results.find((r) => idOf(r) === idOf(latest.parent_result)) || null;
+  }
+
+  // Selain itu: percobaan paling awal pada kuis yang sama (results urut terbaru dulu)
+  const sameQuiz = results.filter((r) => r.quiz && latest.quiz && idOf(r.quiz) === idOf(latest.quiz));
+  return sameQuiz[sameQuiz.length - 1] || null;
 }
 
-function buildResultNotifications(results) {
-  return results.slice(0, 5).map((result) => ({
-    type: "result",
-    title: `Hasil Kuis: ${result.quiz ? result.quiz.title : "Kuis"}`,
-    message: `Skor ${result.score} - ${result.recommendation ? result.recommendation.title : "Selesai"}`,
-    date: result.createdAt,
-    link: "/quiz",
-  }));
-}
+function renderScoreCard(latest, results, zone) {
+  const chip = $("chipZona");
+  if (zone) {
+    chip.textContent = zone.label.replace(/^Zona\s+/i, "");
+    chip.className = `chip ${zone.id === "zone_remedial" ? "chip-remedial" : "chip-latihan"}`;
+  } else {
+    chip.hidden = true;
+  }
 
-function getLastSeen() {
-  const stored = localStorage.getItem(NOTIF_SEEN_KEY);
-  return stored ? new Date(stored) : new Date(0);
-}
+  $("nilaiKuis").textContent = latest.score;
 
-function renderNotifications(notifications, lastSeen) {
-  if (!notifications.length) {
-    notificationList.innerHTML = `<p class="notification-empty">Belum ada notifikasi.</p>`;
+  $("namaKuis").textContent = [latest.material?.title, latest.quiz?.title]
+    .filter(Boolean)
+    .join(" · ");
+
+  const summary = [`${latest.total_correct} dari ${latest.total_questions} soal benar`];
+  if (zone) summary.push(zone.label);
+  $("ringkasanKuis").textContent = summary.join(" · ");
+
+  const first = findFirstAttempt(latest, results);
+  const line = $("selisihKuis");
+
+  if (!first || idOf(first) === idOf(latest)) {
+    line.hidden = true;
     return;
   }
 
-  notificationList.innerHTML = notifications
-    .map((item) => {
-      const meta = NOTIF_META[item.type] || NOTIF_META.material;
-      const isUnread = new Date(item.date) > lastSeen;
+  const delta = latest.score - first.score;
+  const icon = line.querySelector(".bi");
+  const text = line.querySelector("span");
 
-      return `
-        <a href="${item.link}" class="notification-item ${isUnread ? "unread" : ""}">
-          <div class="notification-icon ${meta.className}">
-            <i class="bi ${meta.icon}"></i>
-          </div>
-          <div class="notification-body">
-            <h6>${escapeHtml(item.title)}</h6>
-            <p>${escapeHtml(item.message)}</p>
-            <span>${timeAgo(item.date)}</span>
-          </div>
-        </a>
-      `;
-    })
-    .join("");
+  line.classList.toggle("naik", delta > 0);
+  if (delta > 0) {
+    icon.className = "bi bi-graph-up-arrow";
+    text.textContent = `Naik ${delta} poin dari percobaan pertama`;
+  } else if (delta < 0) {
+    icon.className = "bi bi-graph-down-arrow";
+    text.textContent = `Turun ${Math.abs(delta)} poin dari percobaan pertama`;
+  } else {
+    icon.className = "bi bi-dash";
+    text.textContent = "Sama dengan percobaan pertama";
+  }
+  line.hidden = false;
 }
 
-function updateNotificationCount(notifications, lastSeen) {
-  const unreadCount = notifications.filter((item) => new Date(item.date) > lastSeen).length;
+// ─── Kartu: Rekomendasi ───────────────────────────────────────────────────────
+function renderRecommendation(recommendation) {
+  $("judulRekomendasi").textContent = recommendation?.title || "";
+  $("pesanRekomendasi").textContent = recommendation?.message || "";
+}
 
-  if (unreadCount > 0) {
-    notificationCount.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
-    notificationCount.classList.remove("hidden");
-  } else {
-    notificationCount.classList.add("hidden");
+async function loadRecommendedMaterial(resultId) {
+  const button = $("tombolRekomendasi");
+
+  try {
+    const data = await apiGet(`/api/recommendations/materials/${resultId}`);
+    const material = (data.materials || [])[0];
+
+    if (!material) return;
+
+    button.href = `/material?id=${encodeURIComponent(material._id)}`;
+    button.textContent = `Buka Materi: ${material.title}`;
+    button.hidden = false;
+  } catch (error) {
+    // Tanpa materi rekomendasi, tombol tidak ditampilkan
   }
 }
 
-let allNotifications = [];
+// ─── Kartu: Nilai per aspek keterampilan ──────────────────────────────────────
+function renderSkills(latest, zone) {
+  const list = $("daftarAspek");
+  list.replaceChildren();
 
-function refreshNotificationUI() {
-  const lastSeen = getLastSeen();
-  renderNotifications(allNotifications, lastSeen);
-  updateNotificationCount(allNotifications, lastSeen);
+  // Aspek dianggap diujikan kalau ada soal dengan skill_focus tersebut dan nilainya tidak null.
+  const testedSkills = new Set((latest.answers || []).map((answer) => answer.skill_focus));
+  const order = zone?.skillOrder?.length
+    ? zone.skillOrder
+    : ["vocabulary", "reading", "grammar", "speaking", "listening", "writing"];
+
+  const focus = latest.recommendation?.category || null;
+  const threshold = zone?.skillThreshold;
+
+  const skills = order.filter(
+    (skill) => testedSkills.has(skill) && latest[`${skill}_score`] != null
+  );
+
+  if (!skills.length) return false;
+
+  skills.forEach((skill) => {
+    const score = latest[`${skill}_score`];
+    let note = null;
+
+    if (skill === focus) note = "Fokus rekomendasi";
+    else if (threshold != null && score < threshold) note = `Di bawah batas ${threshold}`;
+
+    const row = createEl("li", `baris-aspek${skill === focus ? " fokus" : ""}`);
+
+    const name = createEl("div", "aspek-nama");
+    name.append(createEl(note ? "strong" : "span", null, capitalize(skill)));
+    if (note) name.append(createEl("span", "teks-kecil", note));
+
+    const track = createEl("div", "aspek-jalur");
+    const fill = createEl("div", "aspek-terisi");
+    fill.style.width = `${Math.max(0, Math.min(100, score))}%`;
+    track.append(fill);
+
+    row.append(name, track, createEl("span", "aspek-nilai", score));
+    list.append(row);
+  });
+
+  const notes = ["Hanya aspek yang diujikan pada kuis ini."];
+  if (zone && threshold != null) {
+    notes.push(`Batas aspek di ${zone.label.toLowerCase()} adalah ${threshold}.`);
+  }
+  $("catatanAspek").textContent = notes.join(" ");
+
+  return true;
 }
 
-async function loadNotifications() {
+// ─── Kartu: Lencana Prestasi ──────────────────────────────────────────────────
+async function loadBadges(achievementScore) {
   try {
-    const latestContent = await fetchLatestContent();
-    const contentNotifications = buildContentNotifications(latestContent);
+    const data = await apiGet(`/api/quiz-results/student/${student.id}/badges`);
+    const badges = data.badges || [];
+    const list = $("daftarLencana");
 
-    let resultNotifications = [];
-    if (student.id) {
-      try {
-        const resultsData = await apiGet(`/api/quiz-results/student/${student.id}`);
-        resultNotifications = buildResultNotifications(resultsData.results || []);
-      } catch (error) {}
+    $("jumlahLencana").textContent = `${data.total_badges ?? badges.length} diperoleh`;
+    list.replaceChildren();
+
+    // Endpoint mengurutkan terbaru dulu; tampilkan lencana terakhir saja
+    const latestBadge = badges[0];
+    if (latestBadge) {
+      const item = createEl("li", "lencana");
+      const circle = createEl("span", "lencana-lingkaran");
+      const icon = createEl("i", "bi bi-award");
+      icon.setAttribute("aria-hidden", "true");
+      circle.append(icon);
+
+      item.append(
+        circle,
+        createEl("strong", "teks-kecil", "Lencana Prestasi"),
+        createEl(
+          "span",
+          "teks-kecil",
+          [latestBadge.material_title, latestBadge.quiz_title].filter(Boolean).join(" · ")
+        )
+      );
+      list.append(item);
     }
 
-    allNotifications = [...contentNotifications, ...resultNotifications]
-      .sort((a, b) => new Date(b.date) - new Date(a.date))
-      .slice(0, 8);
+    $("aturanLencana").textContent = achievementScore != null
+      ? `Diperoleh setiap kali nilai kuismu mencapai ${achievementScore}.`
+      : "";
 
-    refreshNotificationUI();
+    $("kartuLencana").hidden = false;
   } catch (error) {
-    notificationList.innerHTML = `<p class="notification-empty">Gagal memuat notifikasi.</p>`;
+    // Kartu tetap tersembunyi kalau data lencana gagal dimuat
   }
 }
 
-function openNotificationPanel() {
-  notificationPanel.classList.add("open");
-}
+// ─── Kelas dari server ────────────────────────────────────────────────────────
+// Data login lama di localStorage belum membawa class; /api/auth/me selalu terbaru.
+async function loadProfile() {
+  if (!token) return;
 
-function closeNotificationPanel() {
-  notificationPanel.classList.remove("open");
-}
-
-function markAllNotificationsRead() {
-  localStorage.setItem(NOTIF_SEEN_KEY, new Date().toISOString());
-  refreshNotificationUI();
-}
-
-notificationBell.addEventListener("click", (e) => {
-  e.stopPropagation();
-  const isOpen = notificationPanel.classList.contains("open");
-  if (isOpen) {
-    closeNotificationPanel();
-  } else {
-    openNotificationPanel();
-    markAllNotificationsRead();
+  try {
+    const data = await apiGet("/api/auth/me");
+    renderRole(data.user?.class);
+  } catch (error) {
+    // Tetap memakai data dari localStorage
   }
-});
+}
 
-notificationPanel.addEventListener("click", (e) => e.stopPropagation());
+// ─── Kartu: Latihan kosakata ──────────────────────────────────────────────────
+// Jumlah terjadwal = kartu jatuh tempo + kartu baru, sama dengan antrean di
+// halaman Latihan Kosakata.
+async function loadVocab() {
+  const label = $("kosakataTerjadwal");
 
-notificationMarkRead.addEventListener("click", () => markAllNotificationsRead());
+  try {
+    const data = await apiGet(`/api/students/${student.id}/vocab-review`);
+    const count = (data.due_cards || []).length + (data.new_cards || []).length;
+    label.textContent = `${count} kata dijadwalkan hari ini`;
+  } catch (error) {
+    label.textContent = "Jadwal kosakata gagal dimuat.";
+  }
+}
 
-document.addEventListener("click", (e) => {
-  if (!notificationToggle.contains(e.target)) closeNotificationPanel();
-});
+async function loadVocabBoxes() {
+  const list = $("daftarKotak");
 
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeNotificationPanel();
-});
+  try {
+    const data = await apiGet(`/api/students/${student.id}/vocab-boxes`);
+    list.replaceChildren(
+      ...(data.boxes || []).map(({ box, count }) => {
+        const item = createEl("li");
+        item.append(
+          createEl("strong", null, `${count} kata`),
+          createEl("span", "teks-kecil", `Kotak ${box}`)
+        );
+        return item;
+      })
+    );
+    list.hidden = !list.children.length;
+  } catch (error) {
+    // Kotak tetap tersembunyi kalau datanya gagal dimuat
+  }
+}
 
-loadNotifications();
+// ─── Muat beranda ─────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  // Tanpa token atau data pengguna, sesi tidak lengkap: kembali ke /login
+  if (!token) return;
+  if (!student.id) {
+    redirectToLogin();
+    return;
+  }
+
+  loadProfile();
+  loadVocab();
+  loadVocabBoxes();
+
+  try {
+    const [resultsData, treeData] = await Promise.all([
+      apiGet(`/api/quiz-results/student/${student.id}`),
+      apiGet("/api/recommendations/tree"),
+    ]);
+
+    const results = resultsData.results || [];
+
+    if (!results.length) {
+      renderGreeting(false);
+      $("kartuKosong").hidden = false;
+      return;
+    }
+
+    const latest = results[0];
+    const zone = findZone(treeData.tree || {}, latest.score);
+
+    renderGreeting(true);
+    renderScoreCard(latest, results, zone);
+    renderRecommendation(latest.recommendation);
+    $("barisAtas").hidden = false;
+
+    $("kartuAspek").hidden = !renderSkills(latest, zone);
+
+    loadRecommendedMaterial(latest._id);
+    loadBadges(treeData.thresholds?.score?.achievement);
+  } catch (error) {
+    renderGreeting(false);
+    showError(`Data belajar gagal dimuat: ${error.message}`);
+  }
+}
+
+loadDashboard();

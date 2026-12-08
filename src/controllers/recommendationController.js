@@ -2,6 +2,7 @@ const QuizResult = require("../models/QuizResult");
 const Material = require("../models/Material");
 const User = require("../models/User");
 const { successResponse, errorResponse } = require("../utils/response");
+const { canAccessStudent, isValidObjectId } = require("../middleware/authMiddleware");
 const {
   getDecisionTreeStructure,
   getSkillThresholds,
@@ -27,12 +28,21 @@ const getRecommendedMaterials = async (req, res) => {
   try {
     const { resultId } = req.params;
 
+    if (!isValidObjectId(resultId)) {
+      return errorResponse(res, 400, "ID hasil kuis tidak valid", []);
+    }
+
     const result = await QuizResult.findById(resultId)
       .populate("quiz")
       .populate("material");
 
     if (!result) {
       return errorResponse(res, 404, "Hasil kuis tidak ditemukan", []);
+    }
+
+    // Siswa hanya boleh membaca hasil miliknya sendiri
+    if (!canAccessStudent(req.user, result.student)) {
+      return errorResponse(res, 403, "Akses tidak diizinkan", []);
     }
 
     const { recommended_material_type, category } = result.recommendation;

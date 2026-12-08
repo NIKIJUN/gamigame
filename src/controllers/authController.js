@@ -150,6 +150,8 @@ const login = async (req, res) => {
       username: user.username,
       email: user.email,
       role: user.role,
+      // Kelas hanya dimiliki siswa; peran lain tidak membawa field ini.
+      ...(user.role === "student" && { class: user.class }),
       is_active: user.is_active,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,

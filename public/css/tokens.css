@@ -92,6 +92,10 @@
   --ukuran-logo: 40px;           /* kotak logo GamiGame */
   --ukuran-logo-kecil: 32px;     /* kotak logo GamiGame (mobile) */
   --ukuran-lingkaran-ikon: 64px; /* lingkaran berisi ikon (mis. amplop di Verifikasi Surel) */
+  --lebar-sidebar: 248px;        /* sidebar tetap di halaman siswa (desktop) */
+  --ukuran-avatar: 36px;         /* lingkaran inisial pengguna */
+  --ukuran-kotak-ikon: 40px;     /* kotak ikon di kepala kartu (mis. Latihan kosakata) */
+  --tinggi-navigasi-bawah: 64px; /* bilah navigasi bawah (mobile) */
 }
 
 /* ==========================================================================
